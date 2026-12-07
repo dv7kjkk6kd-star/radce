@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stránka nenalezena · Rádce podnikatele</title>
+<meta name="theme-color" content="#6c3cff">
+<link rel="icon" type="image/png" href="/radce/favicon.png">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@700&f[]=satoshi@500,700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 500 18px/1.6 "Satoshi", system-ui, sans-serif; color: #fff; text-align: center;
+    background: linear-gradient(130deg, #6c3cff, #ff4f8b 60%, #ff9a3c); overflow: hidden; }
+  h1 { font: 700 clamp(5rem, 18vw, 12rem)/.9 "Clash Display", system-ui, sans-serif; margin: 0; text-shadow: 0 8px 40px rgba(40, 0, 90, .35); }
+  p { max-width: 520px; margin: 12px auto 22px; padding: 0 16px; }
+  a { display: inline-block; background: #fff; color: #6c3cff; font-weight: 700; text-decoration: none; padding: 14px 28px; border-radius: 999px;
+    transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+  a:hover { transform: scale(1.06); } a:focus-visible { outline: 3px solid #ffd23f; outline-offset: 4px; }
+  .score { font-weight: 700; margin-top: 18px; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; cursor: pointer; }
+  main { position: relative; z-index: 1; pointer-events: none; } main a { pointer-events: auto; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Minihra: klikni na padající mince"></canvas>
+<main>
+  <h1>404</h1>
+  <p>Tahle stránka tu není. Než se vrátíš, zkus chytit pár padajících mincí. Na rozdíl od daní si je necháš.</p>
+  <a href="/radce/">← Zpátky na Rádce podnikatele</a>
+  <div class="score" id="s" aria-live="polite">Chyceno: 0 Kč</div>
+</main>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d'), S = document.getElementById('s');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, coins = [], sum = 0;
+const fit = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+fit(); addEventListener('resize', fit);
+const VAL = [1, 2, 5, 10, 20, 50];
+const add = () => coins.push({ x: Math.random() * W, y: -30, v: 1 + Math.random() * 2, r: 22, a: Math.random() * 6, k: VAL[Math.random() * VAL.length | 0] });
+for (let i = 0; i < 8; i++) { add(); coins[i].y = Math.random() * H; }
+c.addEventListener('pointerdown', (e) => {
+  const hit = coins.findIndex((o) => Math.hypot(o.x - e.clientX, o.y - e.clientY) < o.r + 8);
+  if (hit < 0) return;
+  sum += coins[hit].k; coins.splice(hit, 1); add();
+  S.textContent = 'Chyceno: ' + sum.toLocaleString('cs-CZ') + ' Kč';
+});
+(function f() {
+  x.clearRect(0, 0, W, H);
+  for (const o of coins) {
+    if (!RM) { o.y += o.v; o.a += .05; }
+    if (o.y > H + 30) { o.y = -30; o.x = Math.random() * W; }
+    x.save(); x.translate(o.x, o.y); x.scale(Math.abs(Math.cos(o.a)) * .8 + .2, 1);
+    x.fillStyle = '#ffc93c'; x.beginPath(); x.arc(0, 0, o.r, 0, 7); x.fill(); x.strokeStyle = '#d99a00'; x.lineWidth = 3; x.stroke();
+    x.fillStyle = '#8a5a00'; x.font = '700 15px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(o.k, 0, 1);
+    x.restore();
+  }
+  requestAnimationFrame(f);
+})();
+</script>
+</body>
+</html>
