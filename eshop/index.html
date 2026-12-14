@@ -1,0 +1,682 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zero to $1k/den – rozbor a nástroj</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>/* VOICE: a finance student's portfolio of three AI projects, told like the reel: calm white stage, dark terminals, crisp reports
+   IDEA: each page behaves like a desk of app windows (terminal, Excel, PDF) that an AI agent just produced
+   PICTURE: real working windows: live charts, a rebalance terminal with BUY/SELL, a forensic ledger under a magnifier
+   COLOUR and TYPE: off-white stage, near-black terminals, Excel green, crimson flags, highlighter yellow; Plus Jakarta Sans + JetBrains Mono
+   LAYOUT: caption line, window, numbered title with underline, then the tools, then the agent run and its prompt */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f3f1,#0d0e10);--ink:light-dark(#151515,#ececec);--muted:light-dark(#8b8b88,#8e9197);
+  --soft:light-dark(#b9b9b5,#5b5e64);--line:light-dark(#e2e2de,#24262b);--card:light-dark(#ffffff,#16171a);
+  --hl:#ffe45c;--hlb:#c9a800;--green:#1d7a3b;--green2:#2e9d52;--red:#c8102e;--orange:#d9822b;
+  --term:#1c1c1e;--term2:#252527;--termline:#5a4636;--amber:#f5a524;--cyan:#57f0ff;
+  --sans:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:240px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 15px var(--mono);margin-right:auto;min-height:44px}
+.brand svg{width:30px;height:auto}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px;color:var(--muted);white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--line)}
+.nav a[aria-current=page]{color:var(--ink);background:var(--card);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.nav b{font-weight:800;margin-right:4px}
+
+/* reel-style caption line */
+.caption{text-align:center;font-weight:600;font-size:clamp(26px,4.4vw,44px);line-height:1.15;color:var(--soft);
+  letter-spacing:-.01em;margin:0 auto 28px;max-width:900px;text-wrap:balance}
+.caption .k{color:var(--ink)}
+.hl{position:relative;display:inline-block;color:#151515;background:#fff3a6;padding:0 .18em;border:2px solid var(--hlb);border-radius:3px;line-height:1.1}
+.hl::before,.hl::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--hl);border:2px solid var(--hlb)}
+.hl::before{left:-6px;top:-6px}.hl::after{right:-6px;bottom:-6px}
+
+/* project title under a window, like the reel */
+.ptitle{text-align:center;margin:30px 0 8px}
+.ptitle h1{margin:0;font-size:clamp(34px,5.4vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.ptitle h1 span{color:var(--c)}
+.ptitle .sub{font:500 14px var(--mono);letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.ptitle .bar{width:72px;height:4px;border-radius:2px;background:var(--c);margin:16px auto 0}
+.lead{max-width:680px;margin:18px auto 0;text-align:center;color:var(--muted);font-size:17px;text-wrap:pretty}
+
+/* windows */
+.win{border-radius:14px;overflow:hidden;background:var(--term);color:#e8e8e8;
+  box-shadow:0 30px 60px -28px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.08)}
+.win-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#2a2a2c;position:relative;min-height:40px}
+.win-bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57;flex:none}
+.win-bar i:nth-child(2){background:#febc2e}.win-bar i:nth-child(3){background:#28c840}
+.win-bar .t{position:absolute;left:84px;right:84px;text-align:center;font:13px var(--mono);color:#a2a2a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win.light{background:#fff;color:#151515}
+.win.light .win-bar{background:#e9e9ec}.win.light .win-bar .t{color:#55575c}
+.win.xl .win-bar{background:#1f7a3b}.win.xl .win-bar .t{color:#fff;font-family:var(--sans);font-weight:600}
+
+/* terminal */
+.term{font:14px/1.6 var(--mono);padding:18px clamp(12px,2.2vw,22px) 22px;color:#e6e6e6}
+.welcome{position:relative;border:1px dashed #8a6a4c;border-radius:6px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:8px}
+.welcome>.lbl{position:absolute;top:-11px;left:18px;background:var(--term);padding:0 8px;color:var(--amber);font-size:13px}
+.welcome .l{padding:22px 16px 18px;text-align:center;border-right:1px dashed #8a6a4c;display:flex;flex-direction:column;align-items:center;gap:10px}
+.welcome .l b{font-weight:700;color:#fff}
+.welcome .l .robot{width:min(130px,40%);height:auto}
+.welcome .l small{color:#8e8e92;font-size:13px;line-height:1.45}
+.welcome .r{padding:18px 18px;font-size:13.5px}
+.welcome .r h4{margin:0 0 4px;color:var(--amber);font-weight:500;font-size:13.5px}
+.welcome .r h4+div{margin-bottom:14px}
+.welcome .r .row{display:flex;gap:12px}.welcome .r .row span:first-child{color:#cfcfd3;min-width:5.2em}
+.welcome .r .dim{color:#7c7c80}
+.welcome .r a{color:#fff;text-decoration:none}.welcome .r a:hover{color:var(--amber);text-decoration:underline}
+@media(max-width:640px){.welcome{grid-template-columns:1fr}.welcome .l{border-right:0;border-bottom:1px dashed #8a6a4c}}
+.tline{margin-top:16px;white-space:pre-wrap;word-break:break-word}
+.tline .p{color:var(--amber)}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:#e6e6e6;vertical-align:-.18em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.steps{margin-top:12px}
+.step{display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateY(4px);transition:.3s}
+.step.on{opacity:1;transform:none}
+.step::before{content:"";width:9px;height:9px;border-radius:50%;background:#e07a5f;flex:none;margin-top:.55em}
+.step.done::before{background:#3ddc84}
+.step .sub{color:#8e8e92;display:block}
+.step u{text-decoration:underline;text-underline-offset:3px}
+.pbar{display:flex;align-items:center;gap:4px 10px;margin-top:4px;flex-wrap:wrap}
+.pbar .tr{flex:none;width:min(240px,46vw);height:10px;background:#333;border-radius:2px;overflow:hidden}
+.pbar .tr i{display:block;height:100%;width:0;background:#3ddc84;transition:width .9s ease}
+.pbar em{font-style:normal;color:#3ddc84}
+
+/* agent section: terminal + prompt card */
+.agent{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.agent{grid-template-columns:1fr}}
+.pcard{background:#fff;color:#1a1a1a;border-radius:10px;overflow:hidden;box-shadow:0 24px 50px -26px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
+.pcard header{background:#c8102e;color:#fff;display:flex;justify-content:space-between;gap:10px;padding:10px 16px;font:700 12.5px var(--mono)}
+.pcard header span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .body{padding:18px 18px 16px}
+.pcard h3{margin:0;font-size:21px;letter-spacing:-.01em}
+.pcard .tag{font:700 11px var(--mono);letter-spacing:.2em;color:#c8102e;margin:4px 0 12px}
+.pcard p{font-size:13.5px;line-height:1.55;margin:0 0 14px;text-align:justify;hyphens:auto;color:#333}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;
+  font-weight:700;font-size:15px;background:#151515;color:#fff;text-decoration:none}
+.btn:hover{filter:brightness(1.15)}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.small{min-height:40px;font-size:14px;padding:0 14px}
+.pcard .btn{width:100%}
+.pcard .ptxt{white-space:pre-line;font:12.5px/1.6 var(--mono);color:#2b2b2b;max-height:360px;overflow:auto;margin:0 0 14px;background:#f6f6f4;padding:12px 14px;border-radius:6px}
+.cv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.cv article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cv h3{margin:0 0 8px;font-size:16px}
+.cv p{margin:0 0 12px;font-size:15.5px}
+@media(max-width:760px){.cv{grid-template-columns:1fr}}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.sec-h h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.sec-h p{margin:0;color:var(--muted);max-width:560px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+
+/* inputs */
+input[type=number],input[type=text],textarea,select{font:16px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{font:14px/1.5 var(--mono);min-height:180px;resize:vertical}
+label{font-size:14px;font-weight:600}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+footer.foot{padding:28px max(5vw,16px) 40px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+footer.foot a{font-weight:600}
+
+/* robot animations */
+.robot .bulb{animation:pulse 1.4s ease-in-out infinite}
+.robot .bob{animation:bob 1.8s steps(1) infinite}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes bob{50%{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
+  .win-bar .t{left:72px;right:12px;text-align:right}}
+
+/* ---------- portfolio-risk-engine additions: dashboard panels, charts, tooltips ---------- */
+.cs{background:#0e0f11;font:13px/1.45 var(--mono);color:#d8d8dc;padding:16px clamp(10px,2vw,20px) 18px}
+.cs-h{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:2px 2px 14px}
+.cs-h b{color:#f0a04b;font-weight:700;letter-spacing:.04em}.cs-h span{color:#fff;letter-spacing:.04em}
+.cs-h .live{margin-left:auto;color:#3ddc84;font-style:normal}.cs-h .live::before{content:"● "}.cs-h .q{color:#8b8b90;font-style:normal}
+.panel{border:1px solid #2a2b30;background:#121317;border-radius:3px;padding:12px 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis .panel small{display:block;color:#8b8b90;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.kpis .panel strong{display:block;font-size:clamp(24px,3.2vw,36px);font-weight:500;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis .panel em{display:block;font-style:normal;color:#8b8b90;font-size:12px;margin-top:2px}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.cs-grid.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ptl{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;color:#f0a04b;font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.ptl .lg{margin-left:auto;display:flex;gap:6px 14px;flex-wrap:wrap;color:#cfd0d4}.ptl .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.ptl .lg i.ln{height:2px;vertical-align:3px}
+.cs .fig{min-height:240px}.cs .fig.sm{min-height:120px}.cs .fig.lg{min-height:300px}
+.cs table{width:100%;border-collapse:collapse}
+.cs th{color:#8b8b90;font-weight:400;font-size:11.5px;text-align:left;padding:8px 8px;letter-spacing:.05em;text-transform:uppercase}
+.cs td{padding:7px 8px;border-top:1px solid #1f2024}
+.cs td.r,.cs th.r{text-align:right;font-variant-numeric:tabular-nums}
+.cs td:first-child{color:#f0a04b}
+.gR{color:#3ddc84}.gH{color:#f5c84b}.gL{color:#ff5c7a}.gN{color:#8b8b90}.gC{color:#57e3f0}
+.fig svg text{font:11px var(--mono);fill:#8b8b90}
+.fig .grid{stroke:#24262b}.fig .zero{stroke:#4a4c53}
+.fig .xh{stroke:#8b8b90;stroke-dasharray:3 3}
+.tip{position:fixed;z-index:99;display:none;pointer-events:none;background:#1c1d22;color:#ececec;border:1px solid #34363d;border-radius:8px;padding:8px 10px;font:12.5px/1.5 var(--mono);box-shadow:0 12px 30px -10px rgba(0,0,0,.7);max-width:280px}
+.tip b{color:#fff}.tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.hbar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:12.5px}
+.hbar .nm{color:#cfd0d4}.hbar .tr{height:14px;position:relative}.hbar .tr i{position:absolute;top:0;bottom:0;border-radius:0 4px 4px 0}
+.hbar .vl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heat{display:grid;gap:2px;font-size:12px}
+.heat div{display:grid;place-items:center;min-height:38px;border-radius:3px;font-variant-numeric:tabular-nums}
+.heat .h{color:#8b8b90;background:none;font-size:11px;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.find{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.find article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.find .big{font:500 clamp(30px,4vw,42px)/1.1 var(--mono);letter-spacing:-.02em;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.find h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
+.find p{margin:0;color:var(--muted);font-size:15.5px;text-wrap:pretty}
+@media(max-width:760px){.find{grid-template-columns:1fr}}
+.meth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.meth div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.meth b{display:block;margin-bottom:4px}.meth p{margin:0;color:var(--muted);font-size:14.5px}
+@media(max-width:900px){.meth{grid-template-columns:1fr}}
+.src{columns:2;gap:24px;padding-left:18px;color:var(--muted);font-size:14.5px}.src li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:700px){.src{columns:1}}
+@media(max-width:860px){.cs-grid,.cs-grid.even{grid-template-columns:1fr}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.cs input,.cs select{background:#0e0f11;color:#ececec;border-color:#2a2b30;font-family:var(--mono);font-size:15px;min-height:40px;padding:8px 10px}
+.cs input:focus-visible{outline:2px solid #f0a04b;outline-offset:1px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.form label{display:grid;gap:4px;font:12px var(--mono);color:#8b8b90;letter-spacing:.03em}
+.form label.w{grid-column:1/-1}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{font:700 12px var(--mono);padding:6px 10px;border-radius:999px;border:1px solid currentColor}
+.fig{height:260px}
+.adt td{vertical-align:middle}.adt input{min-width:70px;min-height:36px;padding:6px 8px}.adt td:first-child input{min-width:130px}
+.st{font:700 12px var(--mono);white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tabs button{font:600 13px var(--mono);border:1px solid #2a2b30;background:#121317;color:#cfd0d4;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#ececec;color:#111;border-color:#ececec}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chk label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;font-weight:500}
+.chk input{width:20px;height:20px;margin:1px 0 0;accent-color:#c9741f;flex:none}
+.chk small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.chk input:checked+span{opacity:.55;text-decoration:line-through}
+.dayh{font:700 13px var(--mono);letter-spacing:.12em;color:var(--muted);margin:22px 0 8px}
+.costs td.r{white-space:nowrap}
+.note2{font:13px/1.55 var(--sans);color:#8b8b90;margin:10px 0 0}
+h2[id]{scroll-margin-top:120px}
+</style></head><body>
+<header class="topbar"><a class="brand" href="./" aria-label="Zero to 1k – úvod"><span class="brand-bot"></span>zero to 1k</a><nav class="nav" aria-label="Sekce"><a href="#h-v"><b>1</b>Verdikt</a><a href="#h-t"><b>2</b>Testy</a><a href="#h-d"><b>3</b>Data</a><a href="#h-p"><b>4</b>Prompty</a><a href="#h-c"><b>5</b>7 dní</a></nav></header>
+<main>
+<section class="band" style="padding-bottom:20px">
+  <div class="wrap">
+    <p class="caption">Dá se z nuly dostat na <span class="hl">$1 000 denně</span> <span class="k">s brandovým dropshippingem, a za kolik?</span></p>
+    <div class="win reveal in"><div class="win-bar"><i></i><i></i><i></i><span class="t">zero-to-1k — student@desk — unit economics</span></div>
+      <div class="cs">
+        <div class="cs-h"><b>ZERO→1K</b><span>EKONOMIKA JEDNÉ OBJEDNÁVKY</span><em class="live">7. 12. 2026</em><em class="q" id="hq"></em></div>
+        <div class="kpis">
+          <div class="panel"><small>Breakeven ROAS</small><strong id="k1" class="gC">–</strong><em>pod tím reklama prodělává</em></div>
+          <div class="panel"><small>Breakeven CPA</small><strong id="k2" class="gC">–</strong><em>max. cena za 1 prodej</em></div>
+          <div class="panel"><small>Zisk / den</small><strong id="k3">–</strong><em id="k3s"></em></div>
+          <div class="panel"><small>ROAS pro 30 % marži</small><strong id="k4" class="gH">–</strong><em>slib z PDF („30% margins“)</em></div>
+        </div>
+        <div class="cs-grid">
+          <div class="panel"><div class="ptl">Tvůj produkt (USD)</div>
+            <div class="form" id="form">
+              <label>Prodejní cena<input type="number" id="price" value="120" min="1" step="1"></label>
+              <label>Nákup produktu<input type="number" id="cost" value="30" min="0" step="0.5"></label>
+              <label>Doprava k zákazníkovi<input type="number" id="ship" value="10" min="0" step="0.5"></label>
+              <label>Clo USA (% z ceny produktu)<input type="number" id="duty" value="0" min="0" step="1"></label>
+              <label>Poplatky platby a Shopify (%)<input type="number" id="fees" value="4" min="0" step="0.5"></label>
+              <label>Vratky a chargebacky (%)<input type="number" id="refunds" value="5" min="0" step="0.5"></label>
+              <label>Očekávaný ROAS<input type="number" id="roas" value="2" min="0.5" step="0.1"></label>
+              <label>Cíl tržeb / den<input type="number" id="rev" value="1000" min="1" step="50"></label>
+              <label class="w">Fixní náklady / měsíc (Shopify, aplikace, AI nástroje)<input type="number" id="fixed" value="150" min="0" step="10"></label>
+            </div>
+            <div class="rules" id="rules"></div>
+            <p class="note2">Clo nech na 0, pokud dodavatel posílá DDP (clo je už v ceně dopravy). Od 29. 8. 2025 v USA neplatí osvobození zásilek do $800.</p>
+          </div>
+          <div class="panel"><div class="ptl">Zisk za den podle ROAS<span class="lg"><span><i class="ln" style="background:#c9741f"></i>zisk / den</span><span><i style="background:#ff5c7a"></i>breakeven</span><span><i style="background:#3ddc84"></i>30 % marže</span><span><i style="background:#ececec"></i>tvůj ROAS</span></span></div>
+            <div class="fig" id="fP"></div>
+            <p class="note2" id="pNote"></p></div>
+        </div>
+      </div>
+    </div>
+    <div class="ptitle" style="--c:#c9741f"><h1><span>1.</span> Zero to $1 000/den: rozbor a nástroj</h1><div class="sub">produkt · funnel · reklamy · data</div><div class="bar"></div></div>
+    <p class="lead">Rozbor PDF „Zero to $1000/day w/ branded dropshipping in 2026“ od Mark Builds Brands (23 stran) a nástroje, které jeho postup převádějí na čísla: pravidla marže, breakeven, rozpočet na testy, kdy reklamu vypnout, prompty na čtyři „Foundational Docs“ a plán na 7 dní. Všechno se přepočítává podle čísel, která zadáš nahoře.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-v" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-v">Verdikt: dává to smysl?</h2><p>Postup je rozumný a standardní. Sliby kolem něj jsou optimistické. Čísla v kartách se mění podle tvého produktu.</p></div>
+    <div class="find" id="finds"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-t" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-t">Kolik stojí najít vítězný produkt</h2><p>Mark sám testoval 50 produktů za 9 měsíců a ztratil asi $9 000, než jeden vyšel. Jeho kamarád-marketér měl 3 ze 3. Pravda bude pro tebe někde mezi.</p></div>
+    <div class="cs win reveal" style="border-radius:14px">
+      <div class="kpis" style="margin-bottom:10px">
+        <div class="panel"><small>Test 1 produktu</small><strong id="t1" class="gH">–</strong><em>reklamy + kreativa + vzorek</em></div>
+        <div class="panel"><small>Při úspěšnosti</small><strong id="t2" class="gC">–</strong><em>produktů, které uspějí</em></div>
+        <div class="panel"><small>Čekaně do vítěze</small><strong id="t3" class="gL">–</strong><em id="t3s"></em></div>
+        <div class="panel"><small>Šance na vítěze z rozpočtu</small><strong id="t4" class="gR">–</strong><em id="t4s"></em></div>
+      </div>
+      <div class="cs-grid">
+        <div class="panel"><div class="ptl">Předpoklady (USD)</div>
+          <div class="form">
+            <label>Reklamy na 1 test<input type="number" id="tAds" value="300" min="0" step="25"></label>
+            <label>Kreativy, vzorek, nástroje<input type="number" id="tOther" value="100" min="0" step="10"></label>
+            <label>Úspěšnost produktů (%)<input type="number" id="tHit" value="10" min="1" max="100" step="1"></label>
+            <label>Tvůj rozpočet na testy<input type="number" id="tBud" value="3000" min="0" step="100"></label>
+          </div>
+          <p class="note2">PDF říká rozhodovat až po $200–300 útraty. Úspěšnost 2 % = Markův start (1 z 50), 30 % = zkušený marketér. 10 % je hrubý odhad pro začátečníka, který postup dodrží.</p>
+          <div class="panel scroll" style="margin-top:12px;padding:4px 6px"><table class="costs"><thead><tr><th>Před startem (orientačně)</th><th class="r">Cena</th></tr></thead><tbody id="costRows"></tbody></table></div>
+        </div>
+        <div class="panel"><div class="ptl">Šance, že najdeš aspoň 1 vítěze<span class="lg"><span><i class="ln" style="background:#c9741f"></i>2 % (Mark 2018)</span><span><i class="ln" style="background:#1a9cab"></i>tvůj odhad</span><span><i class="ln" style="background:#9b6bf0"></i>30 % (marketér)</span></span></div>
+          <div class="fig" id="fW" style="height:300px"></div>
+          <p class="note2">Osa X: počet otestovaných produktů. V tooltipu je i kolik to stojí.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-d" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-d">Čtení dat: vypnout, nechat, škálovat</h2><p>Pravidla ze sekce 8 PDF. Přepiš útratu a prodeje svých reklam. Řádky níže jsou ukázková data.</p></div>
+    <div class="cs win reveal" style="border-radius:14px">
+      <div class="cs-h"><b>ADS</b><span>1 CBO · 3 AD SETY · 2–6 KREATIV</span><em class="q" id="gate"></em></div>
+      <div class="panel scroll" style="padding:4px 6px">
+        <table class="adt"><thead><tr><th>Reklama</th><th>Útrata $</th><th>Prodeje</th><th>Tržby $</th><th class="r">ROAS</th><th class="r">CPA</th><th>Verdikt</th><th class="r" title="Šance, že by reklama na breakevenu měla po této útratě 0 prodejů">Smůla?</th></tr></thead><tbody id="adRows"></tbody></table>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn small" type="button" id="addAd">+ Přidat reklamu</button><button class="btn small ghost" type="button" id="clrAd" style="color:#cfd0d4">Vymazat ukázku</button></div>
+      <p class="note2">„Smůla?“ = pravděpodobnost, že reklama, která je ve skutečnosti přesně na breakevenu, by po této útratě neměla ani jeden prodej. Po útratě 1× breakeven CPA je to 37 %: pravidlo z PDF tedy občas zabije dobrou reklamu. Je to vědomý obchod rychlost za přesnost, s tím počítej.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-p" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-p">Foundational Docs: prompty pro Clauda</h2><p>Čtyři dokumenty z PDF (Research, Avatar, Offer, Necessary Beliefs) plus zadání reklam na 3. den. Pořadí je důležité: každý další bere ty předchozí jako přílohu.</p></div>
+    <div class="agent">
+      <div class="cs win" style="border-radius:14px">
+        <div class="ptl">O čem prodáváš</div>
+        <div class="form">
+          <label class="w">Produkt<input type="text" id="pName" value="posture corrector bra"></label>
+          <label class="w">Pro koho přesně (purple ocean)<input type="text" id="pAud" value="women 30–45 who work long hours at a desk and have upper back pain"></label>
+          <label class="w">Konkurenti (URL nebo názvy)<input type="text" id="pComp" value="competitor1.com, competitor2.com"></label>
+        </div>
+        <p class="note2">Ukázkový produkt je jen pro představu, nejde o doporučení. Prompty jsou anglicky, protože cílíš na USA. Cena se bere z kalkulačky nahoře. Research pusť v nástroji s hloubkovým vyhledáváním (Claude Research, Perplexity), ostatní v Claudovi a přilož výstupy předchozích kroků.</p>
+      </div>
+      <div class="pcard"><header><span>PROMPT</span><span id="pHead"></span></header><div class="body">
+        <div class="tabs" id="tabs" role="group" aria-label="Dokument"></div>
+        <h3 id="pTitle"></h3><div class="tag" id="pTag"></div>
+        <div class="ptxt" id="pTxt"></div>
+        <button class="btn" type="button" id="pCopy">Zkopírovat prompt</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-c" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-c">Plán: den 0 až 7</h2><p>Dny 1–7 jsou z PDF. Den 0 jsem přidal, protože PDF píše pro Američana a v ČR je potřeba vyřešit pár věcí dřív. Zaškrtnutí se ukládá v prohlížeči.</p></div>
+    <div id="plan"></div>
+    <h3 style="margin:34px 0 10px">Zdroje (stav 7. 12. 2026)</h3>
+    <ul class="src">
+      <li>Mark Builds Brands: „Zero to $1000/day w/ branded dropshipping in 2026“ (PDF, 23 stran) a navazující „Foundational Docs SOP“ (Google Doc)</li>
+      <li><a href="https://www.federalregister.gov/documents/2026/06/24/2026-12670/indefinite-suspension-of-the-de-minimis-exemption-for-merchandise-arriving-through-all-modes-other">Federal Register 24. 6. 2026: zrušení de minimis na neurčito</a></li>
+      <li><a href="https://www.cbsnews.com/news/de-minimis-us-tariffs-exemption-low-value-imports-ends">CBS News: konec osvobození do $800 (29. 8. 2025)</a></li>
+      <li><a href="https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials">FTC: zákaz falešných recenzí a testimonialů (i AI)</a></li>
+      <li><a href="https://changelog.shopify.com/posts/shopify-payments-now-available-in-czechia">Shopify Payments je dostupné v Česku</a></li>
+      <li><a href="https://help.shopify.com/en/manual/payments/shopify-payments/supported-countries/czechia/requirements">Shopify: podmínky Shopify Payments v ČR</a></li>
+      <li><a href="https://shrine.io/blogs/ecommerce/how-much-does-the-shrine-shopify-theme-cost">Shrine: ceny šablony</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="foot">Rozbor a výpočet, ne finanční, daňové ani právní doporučení · daně a registrace si ověř u účetní</footer>
+<script>
+/* ---------- shared helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(v,d=0)=>(v<0?'−':'')+'$'+nf(Math.abs(v),d);
+const sgn=(v,d=1,suf='')=>{if(Math.abs(v)<.5*10**-d)v=0;return(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d)+suf};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(el,draw){const go=()=>{const W=el.clientWidth,H=el.clientHeight;if(W&&H)draw(W,H)};const ro=new ResizeObserver(go);ro.observe(el);return go}
+function onVisible(el,cb,th=.25){if(!el)return;const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){cb();io.disconnect()}},{threshold:th});io.observe(el)}
+function countUp(el,to,o={}){const{dec=0,dur=1200,pre='',suf=''}=o;if(reduce){el.textContent=pre+nf(to,dec)+suf;return}
+  const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-(1-k)**3;el.textContent=pre+nf(to*e,dec)+suf;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647,(s-1)/2147483646)}
+function smooth(p){if(p.length<2)return'';let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+  d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)},${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)},${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`}return d}
+const line=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join('');
+async function copyText(btn,text){const old=btn.textContent;try{await navigator.clipboard.writeText(text);btn.textContent='✓ Zkopírováno'}catch(e){btn.textContent='Označ text a zkopíruj ručně'}setTimeout(()=>btn.textContent=old,1800)}
+
+/* ---------- the pixel robot (original design) ---------- */
+const ROBOT_MAP=[
+'.......BB.......','.......BB.......','.......SS.......','...HHHHHHHHHH...','..HHHHHHHHHHHh..',
+'.KHVVVVVVVVVVhK.','.KHVVVVVVVVVVhK.','.KHVVVVVVVVVVhK.','..HVVVVVVVVVVh..','..HHHHHHHHHHHh..',
+'..HHHMmMmMmHHh..','...HHHHHHHHhh...','......NNNN......','...TTTTTTTTTt...','..TTTTTTTTTTTt..',
+'..TTCCCCTTGTTt..','..TTCCCCTTrTTt..','..TTTTTTTTTTTt..','...TTTTTTTTTt...','....LL....LL....','...FFF....FFF...'];
+const ROBOT_COL={B:'#ff4d6d',S:'#9aa3ad',H:'#f5a524',h:'#c97f12',K:'#9aa3ad',V:'#17191d',M:'#3a2608',m:'#8a5d16',N:'#9aa3ad',
+  T:'#f5a524',t:'#c97f12',C:'#57f0ff',G:'#3ddc84',r:'#ff4d6d',L:'#9aa3ad',F:'#5d636b',A:'#c97f12'};
+function robotSVG(cls=''){
+  const px=(x,y,c)=>`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`;
+  let body='',bulb='';
+  ROBOT_MAP.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;if(ch==='B')bulb+=px(x,y,ROBOT_COL.B);else body+=px(x,y,ROBOT_COL[ch])}));
+  const arm=pts=>pts.map(([x,y],i)=>px(x,y,i===pts.length-1?'#5d636b':ROBOT_COL.A)).join('');
+  const eyesO=[[4,6],[5,6],[4,7],[5,7],[10,6],[11,6],[10,7],[11,7]].map(([x,y])=>px(x,y,'#57f0ff')).join('')+px(4,6,'#c9fbff')+px(10,6,'#c9fbff');
+  const eyesC=[[4,7],[5,7],[10,7],[11,7]].map(([x,y])=>px(x,y,'#57f0ff')).join('');
+  return `<svg class="robot ${cls}" viewBox="-0.5 -0.5 17 22" shape-rendering="crispEdges" role="img" aria-label="Pixelový robot"><g class="bob"><g class="bulb">${bulb}</g>${body}`+
+    `<g class="arm-l">${arm([[1,14],[0,15],[0,16],[0,17]])}</g><g class="arm-r">${arm([[14,14],[15,15],[15,16],[15,17]])}</g>`+
+    `<g class="arm-w" style="display:none">${arm([[14,14],[15,13],[15,12],[15,11]])}</g>`+
+    `<g class="eyes"><g class="eo">${eyesO}</g><g class="ec" style="display:none">${eyesC}</g></g></g></svg>`}
+function wakeRobots(){
+  const bots=$$('svg.robot');
+  bots.forEach(svg=>{
+    const eo=$('.eo',svg),ec=$('.ec',svg),aw=$('.arm-w',svg),ar=$('.arm-r',svg);
+    const blink=()=>{eo.style.display='none';ec.style.display='';setTimeout(()=>{eo.style.display='';ec.style.display='none'},140);setTimeout(blink,2600+Math.random()*3200)};
+    if(!reduce)setTimeout(blink,1200+Math.random()*2000);
+    svg.wave=()=>{if(svg.waving)return;svg.waving=1;let n=0;const f=()=>{const up=n%2===0;aw.style.display=up?'':'none';ar.style.display=up?'none':'';if(++n<6)setTimeout(f,220);else svg.waving=0};f()};
+    svg.addEventListener('click',()=>svg.wave());
+  });
+  window.addEventListener('pointermove',e=>{for(const svg of bots){const r=svg.getBoundingClientRect();if(!r.width)continue;
+    const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height*.33),d=Math.hypot(dx,dy)||1;
+    const mx=d<r.width*.4?0:Math.round(dx/d*1.4),my=d<r.width*.4?0:Math.round(dy/d*1.2);
+    $('.eyes',svg).setAttribute('transform',`translate(${clamp(mx,-1,1)} ${clamp(my,-1,1)})`)}},{passive:true});
+}
+
+/* ---------- terminal welcome box + agent run ---------- */
+function welcomeBox(o){
+  const act=o.activity.map(([t,s])=>`<div class="row"><span>${t}</span><span>${s}</span></div>`).join('');
+  const nws=o.news.map(s=>`<div>${s}</div>`).join('');
+  return `<div class="welcome"><span class="lbl">finance projekty</span>
+    <div class="l"><b>${o.hello}</b>${robotSVG(o.cls||'')}<small>${o.meta}<br>${o.path}</small></div>
+    <div class="r"><h4>Nedávná aktivita</h4><div>${act}<div class="dim">… /resume pro víc</div></div>
+    <h4>${o.newsTitle||'Co je nového'}</h4><div>${nws}</div></div></div>`}
+function agentRun(el,cfg){
+  el.innerHTML=welcomeBox(cfg.box)+`<div class="tline"><span class="p">&gt;</span> <span class="typed"></span><span class="cursor"></span></div><div class="steps"></div>`;
+  const typed=$('.typed',el),steps=$('.steps',el),cur=$('.cursor',el);
+  let run=0;
+  const play=()=>{const id=++run;typed.textContent='';steps.innerHTML='';cur.style.display='';
+    let i=0;const txt=cfg.prompt;
+    const type=()=>{if(id!==run)return;i=Math.min(txt.length,i+(reduce?txt.length:3));typed.textContent=txt.slice(0,i);if(i<txt.length)setTimeout(type,14);else{cur.style.display='none';setTimeout(()=>next(0),400)}};
+    const next=k=>{if(id!==run||k>=cfg.steps.length){cfg.onDone&&id===run&&cfg.onDone();return}
+      const s=cfg.steps[k];const d=document.createElement('div');d.className='step';
+      d.innerHTML=`<div>${s.t}${s.bar?`<div class="pbar"><span class="tr"><i></i></span><em>${s.bar[0]}</em><span style="color:#8e8e92">${s.bar[1]}</span></div>`:''}${s.sub?`<span class="sub">└ ${s.sub}</span>`:''}</div>`;
+      steps.appendChild(d);requestAnimationFrame(()=>{d.classList.add('on');const b=$('.tr i',d);if(b)setTimeout(()=>b.style.width='100%',60)});
+      setTimeout(()=>{d.classList.add('done');next(k+1)},reduce?0:(s.bar?1200:700))};
+    type()};
+  onVisible(el,play,.35);
+  return play;
+}
+function setupReveal(){const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.12});$$('.reveal').forEach(n=>io.observe(n))}
+
+/* label stacked table cells for narrow screens */
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- portfolio-risk-engine additions: Czech number formats, tooltips, line/bar charts ---------- */
+const CZ=(v,d=0)=>Number(v).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+const minus=(v,s)=>(v<0?'−':'')+s;
+const kc=(v,d=0)=>minus(v,CZ(Math.abs(v),d))+' Kč';
+const pct=(v,d=1)=>minus(v,CZ(Math.abs(v),d))+' %';
+const czDate=s=>{const[y,m,d]=s.split('-');return `${+d}. ${+m}. ${y}`};
+function countCZ(el,to,suf='',dec=0){const f=x=>minus(x,CZ(Math.abs(x),dec))+suf;if(reduce){el.textContent=f(to);return}
+  const t0=performance.now(),tick=t=>{const k=Math.min(1,(t-t0)/1200);el.textContent=f(to*(1-(1-k)**3));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+function tipEl(){let t=$('#tip');if(!t){t=document.createElement('div');t.id='tip';t.className='tip';t.setAttribute('role','status');document.body.appendChild(t)}return t}
+function showTip(html,e){const t=tipEl();t.innerHTML=html;t.style.display='block';
+  const x=Math.min(e.clientX+14,innerWidth-t.offsetWidth-8),y=e.clientY+16+t.offsetHeight>innerHeight?e.clientY-t.offsetHeight-12:e.clientY+16;t.style.left=x+'px';t.style.top=y+'px'}
+function hideTip(){tipEl().style.display='none'}
+function niceTicks(lo,hi,n=4){const span=hi-lo||1,step0=span/n,p=10**Math.floor(Math.log10(step0)),step=[1,2,2.5,5,10].map(k=>k*p).find(s=>s>=step0);
+  const out=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)out.push(+v.toFixed(10));return out}
+/* plot(el,{n, series:[{v,c,w,area,dash}], bars:[{v,c}], yfmt, xlab:i=>label|'' , xticks:[i...], dots:[{i,v,c}], hover:i=>html, lo, hi})
+   one y-axis only; bars are drawn per index from zero */
+function plot(el,o){
+  return fig(el,(W,H)=>{
+    const L=o.left??58,R=12,T=10,B=24,n=o.n;
+    const vals=[...(o.series||[]).flatMap(s=>s.v),...(o.bars||[]).flatMap(b=>b.v),...(o.zero?[0]:[])].filter(v=>v!=null);
+    let lo=o.lo??Math.min(...vals),hi=o.hi??Math.max(...vals);const pad=(hi-lo)*.06;lo-=o.lo!=null?0:pad;hi+=o.hi!=null?0:pad;
+    const X=i=>L+(n<2?0:(W-L-R)*i/(n-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1));
+    const bw=o.bars?Math.max(2,(W-L-R)/n*.36):0;
+    let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'')}">`;
+    for(const t of niceTicks(lo,hi,o.yt||4))s+=`<line class="${t===0?'zero':'grid'}" x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L-8}" y="${Y(t)+4}" text-anchor="end">${o.yfmt(t)}</text>`;
+    for(const i of o.xticks||[])s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${o.xlab(i)}</text>`;
+    (o.bars||[]).forEach((b,k)=>b.v.forEach((v,i)=>{if(v==null)return;const x=X(i)+(k-(o.bars.length-1)/2)*(bw+2)-bw/2,y0=Y(0),y=Y(v),h=Math.abs(y-y0),r=Math.min(4,h,bw/2);
+      s+=v>=0?`<path d="M${x},${y0}V${y+r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y+r}V${y0}Z" fill="${b.c}"/>`
+              :`<path d="M${x},${y0}V${y-r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y-r}V${y0}Z" fill="${b.c}"/>`}));
+    for(const sr of o.series||[]){const p=sr.v.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+      if(sr.area!=null)s+=`<path d="${line(p)}L${p.at(-1)[0]},${Y(sr.area)}L${p[0][0]},${Y(sr.area)}Z" fill="${sr.c}" opacity=".18"/>`;
+      s+=`<path d="${line(p)}" fill="none" stroke="${sr.c}" stroke-width="${sr.w||2}" stroke-linejoin="round"${sr.dash?' stroke-dasharray="5 4"':''}/>`;
+      if(sr.dot)s+=`<circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="4" fill="${sr.c}" stroke="#121317" stroke-width="2"/>`}
+    for(const d of o.dots||[])s+=`<circle cx="${X(d.i)}" cy="${Y(d.v)}" r="${d.r||4}" fill="${d.c}" stroke="#121317" stroke-width="2"/>`;
+    s+=`<line class="xh" y1="${T}" y2="${H-B}" x1="-9" x2="-9"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;
+    el.innerHTML=s;
+    if(!o.hover)return;
+    const svg=el.firstChild,xh=svg.querySelector('.xh');
+    const at=e=>{const r=svg.getBoundingClientRect();return clamp(Math.round((e.clientX-r.left-L)/((W-L-R)/(n-1||1))),0,n-1)};
+    svg.onpointermove=e=>{const i=at(e);xh.setAttribute('x1',X(i));xh.setAttribute('x2',X(i));showTip(o.hover(i),e)};
+    svg.onpointerleave=()=>{xh.setAttribute('x1',-9);xh.setAttribute('x2',-9);hideTip()};
+  });
+}
+
+/* Unit economics + decision rules from "Zero to $1000/day" (Mark Builds Brands), in USD. Pure functions, tested by calc.test.js. */
+function unit(i){ // i: {price, cost, ship, duty (share of product cost), fees, refunds (shares of price)}
+  const cogs = i.cost + i.ship + i.cost * i.duty;
+  const contrib = i.price * (1 - i.fees - i.refunds) - cogs;   // what one order leaves to pay for ads
+  return {
+    cogs, contrib,
+    gross: i.price - cogs,
+    markup: i.price / cogs,
+    rule30: i.price - cogs >= 30,          // rule #1: at least $30 gross margin
+    rule3x: i.price >= 3 * cogs - 1e-9,    // rule #2: price at least 3x COGS incl. shipping
+    beCPA: contrib,
+    beROAS: contrib > 0 ? i.price / contrib : Infinity,
+  };
+}
+// net margin (share of revenue) at a given ROAS, before fixed monthly costs
+const marginAt = (i, roas) => unit(i).contrib / i.price - 1 / roas;
+// ROAS needed for a target net margin; Infinity when the product can't reach it
+const roasFor = (i, m) => { const k = unit(i).contrib / i.price - m; return k > 0 ? 1 / k : Infinity; };
+function day(i, revenue, roas, fixedMonth){
+  const ads = revenue / roas, orders = revenue / i.price;
+  const profit = orders * unit(i).contrib - ads - fixedMonth / 30;
+  return { ads, orders, profit, month: profit * 30 };
+}
+// Section 8 rules. Returns {s: KILL|SCALE|WAIT|KEEP, why, p0}
+function verdict(ad, u){
+  const p0 = Math.exp(-ad.spend / u.beCPA); // chance a breakeven ad shows 0 sales after this spend (Poisson)
+  if (ad.buys === 0) return ad.spend >= u.beCPA
+    ? { s: 'KILL', why: 'utratila víc než breakeven CPA bez prodeje', p0 }
+    : { s: 'WAIT', why: 'ještě neutratila breakeven CPA', p0 };
+  const roas = ad.rev / ad.spend;
+  if (roas < u.beROAS) return ad.spend >= 2 * u.beCPA
+    ? { s: 'KILL', why: 'ROAS pod breakevenem', p0 }
+    : { s: 'WAIT', why: 'pod breakevenem, ale málo dat', p0 };
+  if (ad.buys >= 3 && roas >= 1.2 * u.beROAS) return { s: 'SCALE', why: 'nad breakevenem s rezervou, ≥ 3 prodeje', p0 };
+  return { s: 'KEEP', why: 'nad breakevenem, sbírej data', p0 };
+}
+// chance of at least one winning product after testing n products with hit rate p
+const pWin = (p, n) => 1 - (1 - p) ** n;
+if (typeof module !== 'undefined') module.exports = { unit, marginAt, roasFor, day, verdict, pWin };
+
+$$('.brand-bot').forEach(n=>n.innerHTML=robotSVG());
+
+const C1='#c9741f',C2='#1a9cab',C3='#9b6bf0',RED='#ff5c7a',GRN='#3ddc84',INK='#ececec';
+const USD=(v,d=0)=>!isFinite(v)?'∞':minus(v,'$'+CZ(Math.abs(v),d));
+const num=id=>Math.max(0,+$('#'+id).value||0);
+const inp=()=>({price:Math.max(1,num('price')),cost:num('cost'),ship:num('ship'),duty:num('duty')/100,fees:num('fees')/100,refunds:num('refunds')/100});
+const x2=v=>isFinite(v)?CZ(v,2)+'×':'nedosažitelný';
+
+/* ---------- 1. unit economics ---------- */
+function upd1(){
+  const i=inp(),u=unit(i),roas=Math.max(.5,num('roas')),R=Math.max(1,num('rev')),F=num('fixed'),d=day(i,R,roas,F),r30=roasFor(i,.3);
+  $('#hq').textContent=`COGS ${USD(u.cogs,2)} · přirážka ${CZ(u.markup,2)}×`;
+  $('#k1').textContent=x2(u.beROAS);$('#k2').textContent=USD(u.beCPA,2);
+  $('#k3').textContent=USD(d.profit);$('#k3').className=d.profit>=0?'gR':'gL';
+  $('#k3s').textContent=`při ${USD(R)} tržeb a ROAS ${CZ(roas,1)} · ${USD(d.month)} / měs.`;
+  $('#k4').textContent=x2(r30);
+  $('#rules').innerHTML=[[u.rule30,`Pravidlo 1: marže ${USD(u.gross,2)} ${u.rule30?'≥':'<'} $30`],[u.rule3x,`Pravidlo 2: cena ${u.rule3x?'≥':'<'} 3× COGS (${USD(3*u.cogs,2)})`]]
+    .map(([ok,t])=>`<span class="pill ${ok?'gR':'gL'}">${ok?'✓':'✗'} ${t}</span>`).join('');
+  // profit/day vs ROAS 1.0..5.0
+  const xs=Array.from({length:41},(_,k)=>1+k/10),ys=xs.map(x=>day(i,R,x,F).profit);
+  const near=v=>isFinite(v)&&v>=1&&v<=5?Math.round((v-1)*10):null,bi=near(u.beROAS),ti=near(r30),ri=near(roas);
+  const dots=[bi!=null&&{i:bi,v:ys[bi],c:RED},ti!=null&&{i:ti,v:ys[ti],c:GRN},ri!=null&&{i:ri,v:ys[ri],c:INK,r:5}].filter(Boolean);
+  plot($('#fP'),{n:xs.length,series:[{v:ys,c:C1,w:2.5,area:0}],dots,zero:1,yfmt:t=>USD(t),xticks:[0,10,20,30,40],xlab:k=>CZ(xs[k],0)+'×',label:'Zisk za den podle ROAS',
+    hover:k=>{const dd=day(i,R,xs[k],F);return `<b>ROAS ${CZ(xs[k],1)}×</b><br>reklamy ${USD(dd.ads)} / den<br>${CZ(dd.orders,1)} objednávek / den<br><i style="background:${C1}"></i>zisk ${USD(dd.profit)} / den (${pct(dd.profit/R*100)})`}});
+  $('#pNote').textContent=`Při ${USD(R)} tržeb denně je to ${CZ(R/i.price,1)} objednávek. ROAS z Markova vlastního screenshotu (2,48×) by ti dal ${USD(day(i,R,2.48,F).profit)} denně.`;
+  renderFinds(i,u,roas,R,F,r30);
+}
+
+/* ---------- verdict cards ---------- */
+function renderFinds(i,u,roas,R,F,r30){
+  const d=day(i,R,roas,F);
+  $('#finds').innerHTML=[
+    ['✓ logika sedí','gR','Produkt → funnel → reklamy',`Ověřená poptávka, marže ≥ $30 a ≥ 3× COGS, jednoduchý Shopify obchod, test checkoutu, hledání sdělení místo „dokonalé reklamy“, rozhodování podle útraty a ne dnů. To je solidní a běžně uznávaný postup. Nástroje (SimilarWeb, Meta Ad Library, Google Keyword Planner) jsou skutečné a zdarma nebo levné.`],
+    [x2(r30),'gH','„30% margins“ chce vysoký ROAS',`Pro 30 % čistou marži potřebuješ s tímto produktem ROAS ${x2(r30)}. Při ROAS ${CZ(roas,1)} vyděláš ${USD(d.profit)} denně, tj. ${USD(d.month)} měsíčně, ne „~$10K“. Breakeven je ${x2(u.beROAS)}. Začátečník typicky jezdí kolem 1,5–2,5×.`],
+    ['1 z 50','gL','Jeho vlastní začátek byl drahý',`Mark psal, že 9 měsíců prodělával, otestoval 50 produktů a ztratil ~$9 000. Plán „za 3 dny spuštěno“ platí pro jeden test, ne pro cestu k $1k/den. Počítej s rozpočtem na víc pokusů (sekce 2 níže).`],
+    ['clo od $1','gH','2026: dropshipping z Číny do USA zdražil',`USA zrušily osvobození zásilek do $800 (Čína 2. 5. 2025, zbytek světa 29. 8. 2025, od 24. 6. 2026 na neurčito, zákonem od 1. 7. 2027). PDF o tom nemluví. Chtěj od dodavatele cenu DDP (clo v ceně) a zadej ji do kalkulačky.`],
+    ['ČR','gH','Co PDF neřeší, protože píše pro Američana',`Živnostenský list (1 000 Kč). Placení Meta reklam z Irska tě jako neplátce udělá identifikovanou osobou k DPH, musíš se registrovat a podávat přiznání. Prodej do UK chce britské VAT od prvního prodeje, proto začni jen USA. Shopify Payments v ČR funguje.`],
+    ['$51 744','gL','Kde je hranice zákona',`AI obrázky musí ukazovat skutečný produkt. Vymyšlené recenze a testimonialy (i AI „zákazníci“) zakazuje FTC, pokuta až $51 744 za porušení (stav 2024). „Swipe“ znamená převzít koncept, ne kopírovat cizí reklamu, fotky nebo značku. Zdravotní tvrzení bez důkazu Meta zablokuje.`],
+    ['lead magnet','gC','PDF je reklama na kurz',`Končí přihláškou do Brand Builders Academy a odkazy (GetHookd) mají partnerské kódy. Obsah to neznehodnocuje, ale screenshoty výsledků ($9,87 mil. tržeb) nejdou ověřit a ukazují jen úspěšné. Placený kurz ani GetHookd nepotřebuješ: Meta Ad Library je zdarma.`],
+    ['dá se to?','gR','Ano, ale jen část za tebe',`Výpočty, výzkum, texty, prompty, obrázky přes AI a plán umím připravit já (tahle stránka). Účty (Shopify, Meta, živnost), peníze na reklamy a rozhodnutí o produktu musí jít přes tebe. Reálné minimum na první test je zhruba $500–700.`],
+  ].map(([b,c,h,p])=>`<article class="reveal in"><div class="big"><span class="${c}">${b}</span></div><h3>${h}</h3><p>${p}</p></article>`).join('');
+}
+
+/* ---------- 2. testing budget ---------- */
+const COSTS=[['Živnostenský list (ohlašovací)','1 000 Kč'],['Shopify Basic','~$39 / měs.'],['Šablona Shrine (Lite / standard / Pro)','$49–349 jednorázově'],['Doména','~$15 / rok'],
+  ['AI nástroje (Claude, obrázky, video)','~$20–60 / měs.'],['Vzorek produktu (vyfotit, ověřit kvalitu)','~$30–80'],['Zahřátí nového reklamního účtu','~$50–100'],['První test reklam (PDF: $200–300 na rozhodnutí)','$200–300+']];
+$('#costRows').innerHTML=COSTS.map(([a,b])=>`<tr><td>${a}</td><td class="r">${b}</td></tr>`).join('');
+function upd2(){
+  const per=num('tAds')+num('tOther'),p=Math.min(1,Math.max(.01,num('tHit')/100)),B=num('tBud'),n=Math.floor(B/Math.max(per,1));
+  $('#t1').textContent=USD(per);$('#t2').textContent=pct(p*100,0);
+  $('#t3').textContent=USD(per/p);$('#t3s').textContent=`průměrně ${CZ(1/p,1)} testů`;
+  $('#t4').textContent=pct(pWin(p,n)*100,0);$('#t4s').textContent=`${n} testů za ${USD(B)}`;
+  const N=51,xs=[...Array(N).keys()],S=r=>xs.map(k=>pWin(r,k)*100);
+  plot($('#fW'),{n:N,series:[{v:S(.3),c:C3},{v:S(p),c:C2,w:2.5,dot:1},{v:S(.02),c:C1}],lo:0,hi:100,yfmt:t=>CZ(t,0)+' %',xticks:[0,10,20,30,40,50],xlab:k=>k,label:'Šance na vítězný produkt',
+    hover:k=>`<b>${k} produktů · ${USD(k*per)}</b><br><i style="background:${C3}"></i>30 %: ${pct(S(.3)[k],0)}<br><i style="background:${C2}"></i>${CZ(p*100,0)} %: ${pct(S(p)[k],0)}<br><i style="background:${C1}"></i>2 %: ${pct(S(.02)[k],0)}`});
+}
+
+/* ---------- 3. ad decisions ---------- */
+let ADS=[['Koncept A · ad 1',85,0,0],['Koncept A · ad 2',40,0,0],['Koncept B · ad 1',120,3,360],['Koncept B · ad 2',90,1,120],['Koncept C · ad 1',160,1,120],['Koncept C · ad 2',70,1,240]];
+const ST={KILL:['VYPNOUT','gL'],SCALE:['ŠKÁLOVAT','gR'],WAIT:['ČEKAT','gN'],KEEP:['NECHAT','gC']};
+function drawAds(){
+  $('#adRows').innerHTML=ADS.map((a,k)=>`<tr data-k="${k}"><td><input type="text" value="${esc(a[0])}" aria-label="Název reklamy"></td>`+
+    [1,2,3].map(j=>`<td><input type="number" min="0" step="1" value="${a[j]}" aria-label="${['','Útrata','Prodeje','Tržby'][j]}"></td>`).join('')+'<td class="r"></td><td class="r"></td><td></td><td class="r"></td></tr>').join('');
+  $$('#adRows input').forEach(el=>el.oninput=()=>{const tr=el.closest('tr'),k=+tr.dataset.k,c=[...tr.querySelectorAll('input')];ADS[k]=[c[0].value,+c[1].value||0,+c[2].value||0,+c[3].value||0];upd3()});
+  upd3();
+}
+function upd3(){
+  const u=unit(inp());let tot=0;
+  $$('#adRows tr').forEach((tr,k)=>{const[,spend,buys,rev]=ADS[k],v=verdict({spend,buys,rev},u),c=tr.cells;tot+=spend;
+    c[4].textContent=spend?CZ(rev/spend,2)+'×':'–';c[5].textContent=buys?USD(spend/buys,0):'–';
+    c[6].innerHTML=`<span class="st ${ST[v.s][1]}">${ST[v.s][0]}</span><br><small class="gN">${v.why}</small>`;
+    c[7].textContent=buys===0&&spend>0?pct(v.p0*100,0):'–'});
+  $('#gate').innerHTML=tot>=200?`<span class="gR">● utraceno ${USD(tot)}: můžeš rozhodovat</span>`:`<span class="gH">● utraceno ${USD(tot)}: počkej na $200–300</span>`;
+}
+$('#addAd').onclick=()=>{ADS.push([`Reklama ${ADS.length+1}`,0,0,0]);drawAds()};
+$('#clrAd').onclick=()=>{ADS=[['Koncept A · ad 1',0,0,0]];drawAds()};
+
+/* ---------- 4. foundational docs prompts ---------- */
+const P=()=>({p:$('#pName').value.trim()||'[product]',a:$('#pAud').value.trim()||'[customer]',c:$('#pComp').value.trim()||'[competitors]',price:USD(inp().price,0).replace('−','-')});
+const DOCS=[
+ ['Research','Deep Research Doc','DEN 1 · HLOUBKOVÝ VÝZKUM',v=>`You are a direct-response market researcher. Research the market for this product and write a report of at least 6 pages.
+
+Product: ${v.p}
+Price: ${v.price}
+Target customer: ${v.a}
+Competitors: ${v.c}
+
+Cover:
+1. Market: demand signals and trends, seasonality, the main competitors, how each positions itself, their prices, bundles, guarantees and the angles their ads use.
+2. The problem in the customer's own words: verbatim quotes with source links from Reddit, competitor reviews on Amazon and Trustpilot (both 1–3 star and 5 star), YouTube and TikTok comments, forums.
+3. Pains, frustrations, fears, desired outcomes, and the identity they want ("I want to be the kind of person who...").
+4. Solutions they already tried and why each one failed them.
+5. Objections and doubts before buying, and what makes them trust a brand.
+6. Mechanism: what actually causes the problem and why this type of product helps. Only claims backed by sources; flag anything that would count as a medical or health claim.
+7. Buying triggers and moments, and where they spend time online.
+
+Cite every factual claim. Mark assumptions clearly. Never invent quotes or statistics.`],
+ ['Avatar','Avatar Doc','DEN 1 · PŘILOŽ RESEARCH',v=>`Using the attached research document, write an Avatar Doc for one specific buyer within this group: ${v.a}. Product: ${v.p}.
+
+Include:
+- A fictional composite profile (clearly labelled as such): name, age, job, family, income, daily routine.
+- Top 5 pains, ranked, each with 1–2 verbatim quotes from the research.
+- Top 5 desires and the result they would pay for.
+- Fears and frustrations; what they are embarrassed about.
+- Solutions already tried and why they gave up on them.
+- Their objections to buying ${v.p} online from a brand they don't know.
+- Words and phrases they use, and words that would turn them off.
+- Where they hang out online and who they trust.
+- What would make them buy today.
+
+Base everything on the research. Label anything you had to infer.`],
+ ['Offer','Offer Doc','DEN 1 · PŘILOŽ RESEARCH + AVATAR',v=>`Using the attached research and avatar documents, write an Offer Brief for ${v.p} at ${v.price}, sold to ${v.a}.
+
+Include:
+1. One-sentence big promise that we can actually back up (no medical or guaranteed-result claims).
+2. Unique mechanism: why this works differently from what they tried, stated truthfully.
+3. What exactly they get (product details, what's in the box, shipping time).
+4. Offer structure: 1 / 2 / 3-pack or bundle prices that keep the price at least 3x the landed cost.
+5. Guarantee and return policy.
+6. Proof we have today, and proof we still need. Do not invent reviews, testimonials, numbers or certifications.
+7. The 5 strongest objections and an honest answer to each.
+8. Real reasons to buy now (no fake countdowns or fake scarcity).
+9. Compliance notes for Meta ad policy and US FTC rules on claims and reviews.`],
+ ['Beliefs','Necessary Beliefs Doc','DEN 1 · PŘILOŽ VŠECHNY 3 DOKUMENTY',v=>`Using the attached research, avatar and offer documents for ${v.p}:
+
+List the beliefs (no more than 6) that ${v.a} must hold before they will buy. Write each one as "I believe that...". Order them logically, from the problem to the purchase.
+
+For each belief give:
+- why they might not believe it yet,
+- the strongest honest proof or demonstration we can show,
+- where it gets installed: ad hook, landing page section, FAQ, or product images.
+
+Then write one sentence that strings all the beliefs into the argument our landing page should make.`],
+ ['Reklamy','Ad creative brief','DEN 3 · PŘILOŽ VŠECHNY 4 DOKUMENTY',v=>`Using the attached four documents for ${v.p} (sold to ${v.a} at ${v.price}), plan the first Meta ad test: 1 CBO with 3 ad sets, each ad set = one messaging concept.
+
+For each of the 3 concepts:
+- The belief or angle it attacks and why it should work for this avatar.
+- 3–6 image ad variations, each with: hook headline (max 8 words), primary text (max 125 characters), a description of the visual, and a ready-to-paste image-generation prompt.
+
+Rules:
+- The product in every image must look exactly like the real product in the attached photo.
+- No invented reviews, testimonials, before/after results, statistics or certifications.
+- No health claims we can't prove. Follow Meta advertising policy.
+- Mark which ideas are adapted from patterns seen in competitor ads (take the structure, never copy their images, text or brand).`]];
+let cur=0;
+$('#tabs').innerHTML=DOCS.map((d,k)=>`<button type="button" aria-pressed="${k===0}" data-k="${k}">${k+1} ${d[0]}</button>`).join('');
+$$('#tabs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.k;$$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd4()});
+function upd4(){const d=DOCS[cur];$('#pHead').textContent=d[1];$('#pTitle').textContent=d[1];$('#pTag').textContent=d[2];$('#pTxt').textContent=d[3](P())}
+$('#pCopy').onclick=()=>copyText($('#pCopy'),$('#pTxt').textContent);
+['pName','pAud','pComp'].forEach(id=>$('#'+id).oninput=upd4);
+
+/* ---------- 5. plan ---------- */
+const PLAN=[
+ ['DEN 0 · ČESKÉ ZÁKLADY (není v PDF)',[['Živnostenský list','ohlašovací živnost, 1 000 Kč; jako student vedlejší činnost (pojištění ověř u účetní)'],['Registrace k DPH jako identifikovaná osoba','povinná, jakmile zaplatíš první reklamu Metě (služba z Irska); do 15 dnů'],['Trh: zatím jen USA','UK chce VAT od 1. prodeje, Kanada a Austrálie mají limity; přidej je později'],['Rozpočet sepsaný předem','kolik můžeš ztratit, aniž by to bolelo (sekce 2)']]],
+ ['DEN 1 · VÝZKUM A VÝBĚR PRODUKTU',[['Poptávka ověřená','konkurent s ~$300k/měs. (SimilarWeb ~300k návštěv), 100+ aktivních reklam v Meta Ad Library, 30k+ hledání/měs.'],['Marže ověřená','obě pravidla v kalkulačce zelená, s cenou DDP od dodavatele'],['Purple ocean','jedna úzká skupina lidí v ověřeném trhu'],['Foundational Docs','prompty 1–4 v sekci 4, uložit jako PDF do jedné složky']]],
+ ['DEN 2 · OBCHOD A KREATIVY',[['Shopify + šablona Shrine','Shopify Payments funguje i v ČR'],['Texty přes Clauda z Foundational Docs','popis, nadpisy, FAQ, záruka, doprava, obchodní podmínky'],['Obrázky a 1–2 videa přes AI','podle fotky skutečného produktu, nic, co produkt neumí'],['Test checkoutu','testovací platba, potvrzovací e-mail, mobil'],['Meta Business Manager + účet','nový účet nejdřív pár dní zahřát malými, bezpečnými reklamami']]],
+ ['DEN 3 · SPUŠTĚNÍ',[['9–18 kreativ','3 koncepty × 3–6 variant, 80 % podle osvědčených vzorů, 20 % vlastní (prompt 5)'],['1 CBO, 3 ad sety','minimální útrata na ad set, $50–250/den, široké cílení']]],
+ ['DNY 4–7 · OPTIMALIZACE',[['Rozhodnout až po $200–300 útraty','tabulka v sekci 3'],['Vypnout poražené, škálovat vítěze','vítězné sdělení přenést na landing page a do videa'],['Každý den','data jednou ráno, 2 nové kreativy, zápis do learning journalu, emoce až po vyspání']]]];
+const saved=JSON.parse(localStorage.getItem('z1k-chk')||'{}');
+$('#plan').innerHTML=PLAN.map(([h,it],a)=>`<div class="dayh">${h}</div><ul class="chk">`+it.map(([t,s],b)=>`<li><label><input type="checkbox" data-id="${a}-${b}"${saved[a+'-'+b]?' checked':''}><span>${t}<small>${s}</small></span></label></li>`).join('')+'</ul>').join('');
+$$('#plan input').forEach(c=>c.onchange=()=>{saved[c.dataset.id]=c.checked;localStorage.setItem('z1k-chk',JSON.stringify(saved))});
+
+/* ---------- wire up ---------- */
+$$('#form input').forEach(el=>el.oninput=()=>{upd1();upd3();upd4()});
+['tAds','tOther','tHit','tBud'].forEach(id=>$('#'+id).oninput=upd2);
+upd1();upd2();drawAds();upd4();
+wakeRobots();setupReveal();
+</script>
+<a id="hub-back" href="/radce/" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:7px 13px;border-radius:999px;background:rgba(17,17,24,.88);color:#fff;font:600 13px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.3)">← Podnikání · Rádce</a></body></html>
