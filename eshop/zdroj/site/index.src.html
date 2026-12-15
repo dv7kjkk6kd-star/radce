@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="cs"><head><!--@HEAD@-->
+.cs input,.cs select{background:#0e0f11;color:#ececec;border-color:#2a2b30;font-family:var(--mono);font-size:15px;min-height:40px;padding:8px 10px}
+.cs input:focus-visible{outline:2px solid #f0a04b;outline-offset:1px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.form label{display:grid;gap:4px;font:12px var(--mono);color:#8b8b90;letter-spacing:.03em}
+.form label.w{grid-column:1/-1}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{font:700 12px var(--mono);padding:6px 10px;border-radius:999px;border:1px solid currentColor}
+.fig{height:260px}
+.adt td{vertical-align:middle}.adt input{min-width:70px;min-height:36px;padding:6px 8px}.adt td:first-child input{min-width:130px}
+.st{font:700 12px var(--mono);white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tabs button{font:600 13px var(--mono);border:1px solid #2a2b30;background:#121317;color:#cfd0d4;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#ececec;color:#111;border-color:#ececec}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chk label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;font-weight:500}
+.chk input{width:20px;height:20px;margin:1px 0 0;accent-color:#c9741f;flex:none}
+.chk small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.chk input:checked+span{opacity:.55;text-decoration:line-through}
+.dayh{font:700 13px var(--mono);letter-spacing:.12em;color:var(--muted);margin:22px 0 8px}
+.costs td.r{white-space:nowrap}
+.note2{font:13px/1.55 var(--sans);color:#8b8b90;margin:10px 0 0}
+h2[id]{scroll-margin-top:120px}
+</style></head><body>
+<!--@TOPBAR@-->
+<main>
+<section class="band" style="padding-bottom:20px">
+  <div class="wrap">
+    <p class="caption">Dá se z nuly dostat na <span class="hl">$1 000 denně</span> <span class="k">s brandovým dropshippingem, a za kolik?</span></p>
+    <div class="win reveal in"><div class="win-bar"><i></i><i></i><i></i><span class="t">zero-to-1k — student@desk — unit economics</span></div>
+      <div class="cs">
+        <div class="cs-h"><b>ZERO→1K</b><span>EKONOMIKA JEDNÉ OBJEDNÁVKY</span><em class="live">7. 12. 2026</em><em class="q" id="hq"></em></div>
+        <div class="kpis">
+          <div class="panel"><small>Breakeven ROAS</small><strong id="k1" class="gC">–</strong><em>pod tím reklama prodělává</em></div>
+          <div class="panel"><small>Breakeven CPA</small><strong id="k2" class="gC">–</strong><em>max. cena za 1 prodej</em></div>
+          <div class="panel"><small>Zisk / den</small><strong id="k3">–</strong><em id="k3s"></em></div>
+          <div class="panel"><small>ROAS pro 30 % marži</small><strong id="k4" class="gH">–</strong><em>slib z PDF („30% margins“)</em></div>
+        </div>
+        <div class="cs-grid">
+          <div class="panel"><div class="ptl">Tvůj produkt (USD)</div>
+            <div class="form" id="form">
+              <label>Prodejní cena<input type="number" id="price" value="120" min="1" step="1"></label>
+              <label>Nákup produktu<input type="number" id="cost" value="30" min="0" step="0.5"></label>
+              <label>Doprava k zákazníkovi<input type="number" id="ship" value="10" min="0" step="0.5"></label>
+              <label>Clo USA (% z ceny produktu)<input type="number" id="duty" value="0" min="0" step="1"></label>
+              <label>Poplatky platby a Shopify (%)<input type="number" id="fees" value="4" min="0" step="0.5"></label>
+              <label>Vratky a chargebacky (%)<input type="number" id="refunds" value="5" min="0" step="0.5"></label>
+              <label>Očekávaný ROAS<input type="number" id="roas" value="2" min="0.5" step="0.1"></label>
+              <label>Cíl tržeb / den<input type="number" id="rev" value="1000" min="1" step="50"></label>
+              <label class="w">Fixní náklady / měsíc (Shopify, aplikace, AI nástroje)<input type="number" id="fixed" value="150" min="0" step="10"></label>
+            </div>
+            <div class="rules" id="rules"></div>
+            <p class="note2">Clo nech na 0, pokud dodavatel posílá DDP (clo je už v ceně dopravy). Od 29. 8. 2025 v USA neplatí osvobození zásilek do $800.</p>
+          </div>
+          <div class="panel"><div class="ptl">Zisk za den podle ROAS<span class="lg"><span><i class="ln" style="background:#c9741f"></i>zisk / den</span><span><i style="background:#ff5c7a"></i>breakeven</span><span><i style="background:#3ddc84"></i>30 % marže</span><span><i style="background:#ececec"></i>tvůj ROAS</span></span></div>
+            <div class="fig" id="fP"></div>
+            <p class="note2" id="pNote"></p></div>
+        </div>
+      </div>
+    </div>
+    <div class="ptitle" style="--c:#c9741f"><h1><span>1.</span> Zero to $1 000/den: rozbor a nástroj</h1><div class="sub">produkt · funnel · reklamy · data</div><div class="bar"></div></div>
+    <p class="lead">Rozbor PDF „Zero to $1000/day w/ branded dropshipping in 2026“ od Mark Builds Brands (23 stran) a nástroje, které jeho postup převádějí na čísla: pravidla marže, breakeven, rozpočet na testy, kdy reklamu vypnout, prompty na čtyři „Foundational Docs“ a plán na 7 dní. Všechno se přepočítává podle čísel, která zadáš nahoře.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-v" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-v">Verdikt: dává to smysl?</h2><p>Postup je rozumný a standardní. Sliby kolem něj jsou optimistické. Čísla v kartách se mění podle tvého produktu.</p></div>
+    <div class="find" id="finds"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-t" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-t">Kolik stojí najít vítězný produkt</h2><p>Mark sám testoval 50 produktů za 9 měsíců a ztratil asi $9 000, než jeden vyšel. Jeho kamarád-marketér měl 3 ze 3. Pravda bude pro tebe někde mezi.</p></div>
+    <div class="cs win reveal" style="border-radius:14px">
+      <div class="kpis" style="margin-bottom:10px">
+        <div class="panel"><small>Test 1 produktu</small><strong id="t1" class="gH">–</strong><em>reklamy + kreativa + vzorek</em></div>
+        <div class="panel"><small>Při úspěšnosti</small><strong id="t2" class="gC">–</strong><em>produktů, které uspějí</em></div>
+        <div class="panel"><small>Čekaně do vítěze</small><strong id="t3" class="gL">–</strong><em id="t3s"></em></div>
+        <div class="panel"><small>Šance na vítěze z rozpočtu</small><strong id="t4" class="gR">–</strong><em id="t4s"></em></div>
+      </div>
+      <div class="cs-grid">
+        <div class="panel"><div class="ptl">Předpoklady (USD)</div>
+          <div class="form">
+            <label>Reklamy na 1 test<input type="number" id="tAds" value="300" min="0" step="25"></label>
+            <label>Kreativy, vzorek, nástroje<input type="number" id="tOther" value="100" min="0" step="10"></label>
+            <label>Úspěšnost produktů (%)<input type="number" id="tHit" value="10" min="1" max="100" step="1"></label>
+            <label>Tvůj rozpočet na testy<input type="number" id="tBud" value="3000" min="0" step="100"></label>
+          </div>
+          <p class="note2">PDF říká rozhodovat až po $200–300 útraty. Úspěšnost 2 % = Markův start (1 z 50), 30 % = zkušený marketér. 10 % je hrubý odhad pro začátečníka, který postup dodrží.</p>
+          <div class="panel scroll" style="margin-top:12px;padding:4px 6px"><table class="costs"><thead><tr><th>Před startem (orientačně)</th><th class="r">Cena</th></tr></thead><tbody id="costRows"></tbody></table></div>
+        </div>
+        <div class="panel"><div class="ptl">Šance, že najdeš aspoň 1 vítěze<span class="lg"><span><i class="ln" style="background:#c9741f"></i>2 % (Mark 2018)</span><span><i class="ln" style="background:#1a9cab"></i>tvůj odhad</span><span><i class="ln" style="background:#9b6bf0"></i>30 % (marketér)</span></span></div>
+          <div class="fig" id="fW" style="height:300px"></div>
+          <p class="note2">Osa X: počet otestovaných produktů. V tooltipu je i kolik to stojí.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-d" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-d">Čtení dat: vypnout, nechat, škálovat</h2><p>Pravidla ze sekce 8 PDF. Přepiš útratu a prodeje svých reklam. Řádky níže jsou ukázková data.</p></div>
+    <div class="cs win reveal" style="border-radius:14px">
+      <div class="cs-h"><b>ADS</b><span>1 CBO · 3 AD SETY · 2–6 KREATIV</span><em class="q" id="gate"></em></div>
+      <div class="panel scroll" style="padding:4px 6px">
+        <table class="adt"><thead><tr><th>Reklama</th><th>Útrata $</th><th>Prodeje</th><th>Tržby $</th><th class="r">ROAS</th><th class="r">CPA</th><th>Verdikt</th><th class="r" title="Šance, že by reklama na breakevenu měla po této útratě 0 prodejů">Smůla?</th></tr></thead><tbody id="adRows"></tbody></table>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn small" type="button" id="addAd">+ Přidat reklamu</button><button class="btn small ghost" type="button" id="clrAd" style="color:#cfd0d4">Vymazat ukázku</button></div>
+      <p class="note2">„Smůla?“ = pravděpodobnost, že reklama, která je ve skutečnosti přesně na breakevenu, by po této útratě neměla ani jeden prodej. Po útratě 1× breakeven CPA je to 37 %: pravidlo z PDF tedy občas zabije dobrou reklamu. Je to vědomý obchod rychlost za přesnost, s tím počítej.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-p" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-p">Foundational Docs: prompty pro Clauda</h2><p>Čtyři dokumenty z PDF (Research, Avatar, Offer, Necessary Beliefs) plus zadání reklam na 3. den. Pořadí je důležité: každý další bere ty předchozí jako přílohu.</p></div>
+    <div class="agent">
+      <div class="cs win" style="border-radius:14px">
+        <div class="ptl">O čem prodáváš</div>
+        <div class="form">
+          <label class="w">Produkt<input type="text" id="pName" value="posture corrector bra"></label>
+          <label class="w">Pro koho přesně (purple ocean)<input type="text" id="pAud" value="women 30–45 who work long hours at a desk and have upper back pain"></label>
+          <label class="w">Konkurenti (URL nebo názvy)<input type="text" id="pComp" value="competitor1.com, competitor2.com"></label>
+        </div>
+        <p class="note2">Ukázkový produkt je jen pro představu, nejde o doporučení. Prompty jsou anglicky, protože cílíš na USA. Cena se bere z kalkulačky nahoře. Research pusť v nástroji s hloubkovým vyhledáváním (Claude Research, Perplexity), ostatní v Claudovi a přilož výstupy předchozích kroků.</p>
+      </div>
+      <div class="pcard"><header><span>PROMPT</span><span id="pHead"></span></header><div class="body">
+        <div class="tabs" id="tabs" role="group" aria-label="Dokument"></div>
+        <h3 id="pTitle"></h3><div class="tag" id="pTag"></div>
+        <div class="ptxt" id="pTxt"></div>
+        <button class="btn" type="button" id="pCopy">Zkopírovat prompt</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-c" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-c">Plán: den 0 až 7</h2><p>Dny 1–7 jsou z PDF. Den 0 jsem přidal, protože PDF píše pro Američana a v ČR je potřeba vyřešit pár věcí dřív. Zaškrtnutí se ukládá v prohlížeči.</p></div>
+    <div id="plan"></div>
+    <h3 style="margin:34px 0 10px">Zdroje (stav 7. 12. 2026)</h3>
+    <ul class="src">
+      <li>Mark Builds Brands: „Zero to $1000/day w/ branded dropshipping in 2026“ (PDF, 23 stran) a navazující „Foundational Docs SOP“ (Google Doc)</li>
+      <li><a href="https://www.federalregister.gov/documents/2026/06/24/2026-12670/indefinite-suspension-of-the-de-minimis-exemption-for-merchandise-arriving-through-all-modes-other">Federal Register 24. 6. 2026: zrušení de minimis na neurčito</a></li>
+      <li><a href="https://www.cbsnews.com/news/de-minimis-us-tariffs-exemption-low-value-imports-ends">CBS News: konec osvobození do $800 (29. 8. 2025)</a></li>
+      <li><a href="https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials">FTC: zákaz falešných recenzí a testimonialů (i AI)</a></li>
+      <li><a href="https://changelog.shopify.com/posts/shopify-payments-now-available-in-czechia">Shopify Payments je dostupné v Česku</a></li>
+      <li><a href="https://help.shopify.com/en/manual/payments/shopify-payments/supported-countries/czechia/requirements">Shopify: podmínky Shopify Payments v ČR</a></li>
+      <li><a href="https://shrine.io/blogs/ecommerce/how-much-does-the-shrine-shopify-theme-cost">Shrine: ceny šablony</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="foot">Rozbor a výpočet, ne finanční, daňové ani právní doporučení · daně a registrace si ověř u účetní</footer>
+<script>
+/*@JS@*/
+const C1='#c9741f',C2='#1a9cab',C3='#9b6bf0',RED='#ff5c7a',GRN='#3ddc84',INK='#ececec';
+const USD=(v,d=0)=>!isFinite(v)?'∞':minus(v,'$'+CZ(Math.abs(v),d));
+const num=id=>Math.max(0,+$('#'+id).value||0);
+const inp=()=>({price:Math.max(1,num('price')),cost:num('cost'),ship:num('ship'),duty:num('duty')/100,fees:num('fees')/100,refunds:num('refunds')/100});
+const x2=v=>isFinite(v)?CZ(v,2)+'×':'nedosažitelný';
+
+/* ---------- 1. unit economics ---------- */
+function upd1(){
+  const i=inp(),u=unit(i),roas=Math.max(.5,num('roas')),R=Math.max(1,num('rev')),F=num('fixed'),d=day(i,R,roas,F),r30=roasFor(i,.3);
+  $('#hq').textContent=`COGS ${USD(u.cogs,2)} · přirážka ${CZ(u.markup,2)}×`;
+  $('#k1').textContent=x2(u.beROAS);$('#k2').textContent=USD(u.beCPA,2);
+  $('#k3').textContent=USD(d.profit);$('#k3').className=d.profit>=0?'gR':'gL';
+  $('#k3s').textContent=`při ${USD(R)} tržeb a ROAS ${CZ(roas,1)} · ${USD(d.month)} / měs.`;
+  $('#k4').textContent=x2(r30);
+  $('#rules').innerHTML=[[u.rule30,`Pravidlo 1: marže ${USD(u.gross,2)} ${u.rule30?'≥':'<'} $30`],[u.rule3x,`Pravidlo 2: cena ${u.rule3x?'≥':'<'} 3× COGS (${USD(3*u.cogs,2)})`]]
+    .map(([ok,t])=>`<span class="pill ${ok?'gR':'gL'}">${ok?'✓':'✗'} ${t}</span>`).join('');
+  // profit/day vs ROAS 1.0..5.0
+  const xs=Array.from({length:41},(_,k)=>1+k/10),ys=xs.map(x=>day(i,R,x,F).profit);
+  const near=v=>isFinite(v)&&v>=1&&v<=5?Math.round((v-1)*10):null,bi=near(u.beROAS),ti=near(r30),ri=near(roas);
+  const dots=[bi!=null&&{i:bi,v:ys[bi],c:RED},ti!=null&&{i:ti,v:ys[ti],c:GRN},ri!=null&&{i:ri,v:ys[ri],c:INK,r:5}].filter(Boolean);
+  plot($('#fP'),{n:xs.length,series:[{v:ys,c:C1,w:2.5,area:0}],dots,zero:1,yfmt:t=>USD(t),xticks:[0,10,20,30,40],xlab:k=>CZ(xs[k],0)+'×',label:'Zisk za den podle ROAS',
+    hover:k=>{const dd=day(i,R,xs[k],F);return `<b>ROAS ${CZ(xs[k],1)}×</b><br>reklamy ${USD(dd.ads)} / den<br>${CZ(dd.orders,1)} objednávek / den<br><i style="background:${C1}"></i>zisk ${USD(dd.profit)} / den (${pct(dd.profit/R*100)})`}});
+  $('#pNote').textContent=`Při ${USD(R)} tržeb denně je to ${CZ(R/i.price,1)} objednávek. ROAS z Markova vlastního screenshotu (2,48×) by ti dal ${USD(day(i,R,2.48,F).profit)} denně.`;
+  renderFinds(i,u,roas,R,F,r30);
+}
+
+/* ---------- verdict cards ---------- */
+function renderFinds(i,u,roas,R,F,r30){
+  const d=day(i,R,roas,F);
+  $('#finds').innerHTML=[
+    ['✓ logika sedí','gR','Produkt → funnel → reklamy',`Ověřená poptávka, marže ≥ $30 a ≥ 3× COGS, jednoduchý Shopify obchod, test checkoutu, hledání sdělení místo „dokonalé reklamy“, rozhodování podle útraty a ne dnů. To je solidní a běžně uznávaný postup. Nástroje (SimilarWeb, Meta Ad Library, Google Keyword Planner) jsou skutečné a zdarma nebo levné.`],
+    [x2(r30),'gH','„30% margins“ chce vysoký ROAS',`Pro 30 % čistou marži potřebuješ s tímto produktem ROAS ${x2(r30)}. Při ROAS ${CZ(roas,1)} vyděláš ${USD(d.profit)} denně, tj. ${USD(d.month)} měsíčně, ne „~$10K“. Breakeven je ${x2(u.beROAS)}. Začátečník typicky jezdí kolem 1,5–2,5×.`],
+    ['1 z 50','gL','Jeho vlastní začátek byl drahý',`Mark psal, že 9 měsíců prodělával, otestoval 50 produktů a ztratil ~$9 000. Plán „za 3 dny spuštěno“ platí pro jeden test, ne pro cestu k $1k/den. Počítej s rozpočtem na víc pokusů (sekce 2 níže).`],
+    ['clo od $1','gH','2026: dropshipping z Číny do USA zdražil',`USA zrušily osvobození zásilek do $800 (Čína 2. 5. 2025, zbytek světa 29. 8. 2025, od 24. 6. 2026 na neurčito, zákonem od 1. 7. 2027). PDF o tom nemluví. Chtěj od dodavatele cenu DDP (clo v ceně) a zadej ji do kalkulačky.`],
+    ['ČR','gH','Co PDF neřeší, protože píše pro Američana',`Živnostenský list (1 000 Kč). Placení Meta reklam z Irska tě jako neplátce udělá identifikovanou osobou k DPH, musíš se registrovat a podávat přiznání. Prodej do UK chce britské VAT od prvního prodeje, proto začni jen USA. Shopify Payments v ČR funguje.`],
+    ['$51 744','gL','Kde je hranice zákona',`AI obrázky musí ukazovat skutečný produkt. Vymyšlené recenze a testimonialy (i AI „zákazníci“) zakazuje FTC, pokuta až $51 744 za porušení (stav 2024). „Swipe“ znamená převzít koncept, ne kopírovat cizí reklamu, fotky nebo značku. Zdravotní tvrzení bez důkazu Meta zablokuje.`],
+    ['lead magnet','gC','PDF je reklama na kurz',`Končí přihláškou do Brand Builders Academy a odkazy (GetHookd) mají partnerské kódy. Obsah to neznehodnocuje, ale screenshoty výsledků ($9,87 mil. tržeb) nejdou ověřit a ukazují jen úspěšné. Placený kurz ani GetHookd nepotřebuješ: Meta Ad Library je zdarma.`],
+    ['dá se to?','gR','Ano, ale jen část za tebe',`Výpočty, výzkum, texty, prompty, obrázky přes AI a plán umím připravit já (tahle stránka). Účty (Shopify, Meta, živnost), peníze na reklamy a rozhodnutí o produktu musí jít přes tebe. Reálné minimum na první test je zhruba $500–700.`],
+  ].map(([b,c,h,p])=>`<article class="reveal in"><div class="big"><span class="${c}">${b}</span></div><h3>${h}</h3><p>${p}</p></article>`).join('');
+}
+
+/* ---------- 2. testing budget ---------- */
+const COSTS=[['Živnostenský list (ohlašovací)','1 000 Kč'],['Shopify Basic','~$39 / měs.'],['Šablona Shrine (Lite / standard / Pro)','$49–349 jednorázově'],['Doména','~$15 / rok'],
+  ['AI nástroje (Claude, obrázky, video)','~$20–60 / měs.'],['Vzorek produktu (vyfotit, ověřit kvalitu)','~$30–80'],['Zahřátí nového reklamního účtu','~$50–100'],['První test reklam (PDF: $200–300 na rozhodnutí)','$200–300+']];
+$('#costRows').innerHTML=COSTS.map(([a,b])=>`<tr><td>${a}</td><td class="r">${b}</td></tr>`).join('');
+function upd2(){
+  const per=num('tAds')+num('tOther'),p=Math.min(1,Math.max(.01,num('tHit')/100)),B=num('tBud'),n=Math.floor(B/Math.max(per,1));
+  $('#t1').textContent=USD(per);$('#t2').textContent=pct(p*100,0);
+  $('#t3').textContent=USD(per/p);$('#t3s').textContent=`průměrně ${CZ(1/p,1)} testů`;
+  $('#t4').textContent=pct(pWin(p,n)*100,0);$('#t4s').textContent=`${n} testů za ${USD(B)}`;
+  const N=51,xs=[...Array(N).keys()],S=r=>xs.map(k=>pWin(r,k)*100);
+  plot($('#fW'),{n:N,series:[{v:S(.3),c:C3},{v:S(p),c:C2,w:2.5,dot:1},{v:S(.02),c:C1}],lo:0,hi:100,yfmt:t=>CZ(t,0)+' %',xticks:[0,10,20,30,40,50],xlab:k=>k,label:'Šance na vítězný produkt',
+    hover:k=>`<b>${k} produktů · ${USD(k*per)}</b><br><i style="background:${C3}"></i>30 %: ${pct(S(.3)[k],0)}<br><i style="background:${C2}"></i>${CZ(p*100,0)} %: ${pct(S(p)[k],0)}<br><i style="background:${C1}"></i>2 %: ${pct(S(.02)[k],0)}`});
+}
+
+/* ---------- 3. ad decisions ---------- */
+let ADS=[['Koncept A · ad 1',85,0,0],['Koncept A · ad 2',40,0,0],['Koncept B · ad 1',120,3,360],['Koncept B · ad 2',90,1,120],['Koncept C · ad 1',160,1,120],['Koncept C · ad 2',70,1,240]];
+const ST={KILL:['VYPNOUT','gL'],SCALE:['ŠKÁLOVAT','gR'],WAIT:['ČEKAT','gN'],KEEP:['NECHAT','gC']};
+function drawAds(){
+  $('#adRows').innerHTML=ADS.map((a,k)=>`<tr data-k="${k}"><td><input type="text" value="${esc(a[0])}" aria-label="Název reklamy"></td>`+
+    [1,2,3].map(j=>`<td><input type="number" min="0" step="1" value="${a[j]}" aria-label="${['','Útrata','Prodeje','Tržby'][j]}"></td>`).join('')+'<td class="r"></td><td class="r"></td><td></td><td class="r"></td></tr>').join('');
+  $$('#adRows input').forEach(el=>el.oninput=()=>{const tr=el.closest('tr'),k=+tr.dataset.k,c=[...tr.querySelectorAll('input')];ADS[k]=[c[0].value,+c[1].value||0,+c[2].value||0,+c[3].value||0];upd3()});
+  upd3();
+}
+function upd3(){
+  const u=unit(inp());let tot=0;
+  $$('#adRows tr').forEach((tr,k)=>{const[,spend,buys,rev]=ADS[k],v=verdict({spend,buys,rev},u),c=tr.cells;tot+=spend;
+    c[4].textContent=spend?CZ(rev/spend,2)+'×':'–';c[5].textContent=buys?USD(spend/buys,0):'–';
+    c[6].innerHTML=`<span class="st ${ST[v.s][1]}">${ST[v.s][0]}</span><br><small class="gN">${v.why}</small>`;
+    c[7].textContent=buys===0&&spend>0?pct(v.p0*100,0):'–'});
+  $('#gate').innerHTML=tot>=200?`<span class="gR">● utraceno ${USD(tot)}: můžeš rozhodovat</span>`:`<span class="gH">● utraceno ${USD(tot)}: počkej na $200–300</span>`;
+}
+$('#addAd').onclick=()=>{ADS.push([`Reklama ${ADS.length+1}`,0,0,0]);drawAds()};
+$('#clrAd').onclick=()=>{ADS=[['Koncept A · ad 1',0,0,0]];drawAds()};
+
+/* ---------- 4. foundational docs prompts ---------- */
+const P=()=>({p:$('#pName').value.trim()||'[product]',a:$('#pAud').value.trim()||'[customer]',c:$('#pComp').value.trim()||'[competitors]',price:USD(inp().price,0).replace('−','-')});
+const DOCS=[
+ ['Research','Deep Research Doc','DEN 1 · HLOUBKOVÝ VÝZKUM',v=>`You are a direct-response market researcher. Research the market for this product and write a report of at least 6 pages.
+
+Product: ${v.p}
+Price: ${v.price}
+Target customer: ${v.a}
+Competitors: ${v.c}
+
+Cover:
+1. Market: demand signals and trends, seasonality, the main competitors, how each positions itself, their prices, bundles, guarantees and the angles their ads use.
+2. The problem in the customer's own words: verbatim quotes with source links from Reddit, competitor reviews on Amazon and Trustpilot (both 1–3 star and 5 star), YouTube and TikTok comments, forums.
+3. Pains, frustrations, fears, desired outcomes, and the identity they want ("I want to be the kind of person who...").
+4. Solutions they already tried and why each one failed them.
+5. Objections and doubts before buying, and what makes them trust a brand.
+6. Mechanism: what actually causes the problem and why this type of product helps. Only claims backed by sources; flag anything that would count as a medical or health claim.
+7. Buying triggers and moments, and where they spend time online.
+
+Cite every factual claim. Mark assumptions clearly. Never invent quotes or statistics.`],
+ ['Avatar','Avatar Doc','DEN 1 · PŘILOŽ RESEARCH',v=>`Using the attached research document, write an Avatar Doc for one specific buyer within this group: ${v.a}. Product: ${v.p}.
+
+Include:
+- A fictional composite profile (clearly labelled as such): name, age, job, family, income, daily routine.
+- Top 5 pains, ranked, each with 1–2 verbatim quotes from the research.
+- Top 5 desires and the result they would pay for.
+- Fears and frustrations; what they are embarrassed about.
+- Solutions already tried and why they gave up on them.
+- Their objections to buying ${v.p} online from a brand they don't know.
+- Words and phrases they use, and words that would turn them off.
+- Where they hang out online and who they trust.
+- What would make them buy today.
+
+Base everything on the research. Label anything you had to infer.`],
+ ['Offer','Offer Doc','DEN 1 · PŘILOŽ RESEARCH + AVATAR',v=>`Using the attached research and avatar documents, write an Offer Brief for ${v.p} at ${v.price}, sold to ${v.a}.
+
+Include:
+1. One-sentence big promise that we can actually back up (no medical or guaranteed-result claims).
+2. Unique mechanism: why this works differently from what they tried, stated truthfully.
+3. What exactly they get (product details, what's in the box, shipping time).
+4. Offer structure: 1 / 2 / 3-pack or bundle prices that keep the price at least 3x the landed cost.
+5. Guarantee and return policy.
+6. Proof we have today, and proof we still need. Do not invent reviews, testimonials, numbers or certifications.
+7. The 5 strongest objections and an honest answer to each.
+8. Real reasons to buy now (no fake countdowns or fake scarcity).
+9. Compliance notes for Meta ad policy and US FTC rules on claims and reviews.`],
+ ['Beliefs','Necessary Beliefs Doc','DEN 1 · PŘILOŽ VŠECHNY 3 DOKUMENTY',v=>`Using the attached research, avatar and offer documents for ${v.p}:
+
+List the beliefs (no more than 6) that ${v.a} must hold before they will buy. Write each one as "I believe that...". Order them logically, from the problem to the purchase.
+
+For each belief give:
+- why they might not believe it yet,
+- the strongest honest proof or demonstration we can show,
+- where it gets installed: ad hook, landing page section, FAQ, or product images.
+
+Then write one sentence that strings all the beliefs into the argument our landing page should make.`],
+ ['Reklamy','Ad creative brief','DEN 3 · PŘILOŽ VŠECHNY 4 DOKUMENTY',v=>`Using the attached four documents for ${v.p} (sold to ${v.a} at ${v.price}), plan the first Meta ad test: 1 CBO with 3 ad sets, each ad set = one messaging concept.
+
+For each of the 3 concepts:
+- The belief or angle it attacks and why it should work for this avatar.
+- 3–6 image ad variations, each with: hook headline (max 8 words), primary text (max 125 characters), a description of the visual, and a ready-to-paste image-generation prompt.
+
+Rules:
+- The product in every image must look exactly like the real product in the attached photo.
+- No invented reviews, testimonials, before/after results, statistics or certifications.
+- No health claims we can't prove. Follow Meta advertising policy.
+- Mark which ideas are adapted from patterns seen in competitor ads (take the structure, never copy their images, text or brand).`]];
+let cur=0;
+$('#tabs').innerHTML=DOCS.map((d,k)=>`<button type="button" aria-pressed="${k===0}" data-k="${k}">${k+1} ${d[0]}</button>`).join('');
+$$('#tabs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.k;$$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd4()});
+function upd4(){const d=DOCS[cur];$('#pHead').textContent=d[1];$('#pTitle').textContent=d[1];$('#pTag').textContent=d[2];$('#pTxt').textContent=d[3](P())}
+$('#pCopy').onclick=()=>copyText($('#pCopy'),$('#pTxt').textContent);
+['pName','pAud','pComp'].forEach(id=>$('#'+id).oninput=upd4);
+
+/* ---------- 5. plan ---------- */
+const PLAN=[
+ ['DEN 0 · ČESKÉ ZÁKLADY (není v PDF)',[['Živnostenský list','ohlašovací živnost, 1 000 Kč; jako student vedlejší činnost (pojištění ověř u účetní)'],['Registrace k DPH jako identifikovaná osoba','povinná, jakmile zaplatíš první reklamu Metě (služba z Irska); do 15 dnů'],['Trh: zatím jen USA','UK chce VAT od 1. prodeje, Kanada a Austrálie mají limity; přidej je později'],['Rozpočet sepsaný předem','kolik můžeš ztratit, aniž by to bolelo (sekce 2)']]],
+ ['DEN 1 · VÝZKUM A VÝBĚR PRODUKTU',[['Poptávka ověřená','konkurent s ~$300k/měs. (SimilarWeb ~300k návštěv), 100+ aktivních reklam v Meta Ad Library, 30k+ hledání/měs.'],['Marže ověřená','obě pravidla v kalkulačce zelená, s cenou DDP od dodavatele'],['Purple ocean','jedna úzká skupina lidí v ověřeném trhu'],['Foundational Docs','prompty 1–4 v sekci 4, uložit jako PDF do jedné složky']]],
+ ['DEN 2 · OBCHOD A KREATIVY',[['Shopify + šablona Shrine','Shopify Payments funguje i v ČR'],['Texty přes Clauda z Foundational Docs','popis, nadpisy, FAQ, záruka, doprava, obchodní podmínky'],['Obrázky a 1–2 videa přes AI','podle fotky skutečného produktu, nic, co produkt neumí'],['Test checkoutu','testovací platba, potvrzovací e-mail, mobil'],['Meta Business Manager + účet','nový účet nejdřív pár dní zahřát malými, bezpečnými reklamami']]],
+ ['DEN 3 · SPUŠTĚNÍ',[['9–18 kreativ','3 koncepty × 3–6 variant, 80 % podle osvědčených vzorů, 20 % vlastní (prompt 5)'],['1 CBO, 3 ad sety','minimální útrata na ad set, $50–250/den, široké cílení']]],
+ ['DNY 4–7 · OPTIMALIZACE',[['Rozhodnout až po $200–300 útraty','tabulka v sekci 3'],['Vypnout poražené, škálovat vítěze','vítězné sdělení přenést na landing page a do videa'],['Každý den','data jednou ráno, 2 nové kreativy, zápis do learning journalu, emoce až po vyspání']]]];
+const saved=JSON.parse(localStorage.getItem('z1k-chk')||'{}');
+$('#plan').innerHTML=PLAN.map(([h,it],a)=>`<div class="dayh">${h}</div><ul class="chk">`+it.map(([t,s],b)=>`<li><label><input type="checkbox" data-id="${a}-${b}"${saved[a+'-'+b]?' checked':''}><span>${t}<small>${s}</small></span></label></li>`).join('')+'</ul>').join('');
+$$('#plan input').forEach(c=>c.onchange=()=>{saved[c.dataset.id]=c.checked;localStorage.setItem('z1k-chk',JSON.stringify(saved))});
+
+/* ---------- wire up ---------- */
+$$('#form input').forEach(el=>el.oninput=()=>{upd1();upd3();upd4()});
+['tAds','tOther','tHit','tBud'].forEach(id=>$('#'+id).oninput=upd2);
+upd1();upd2();drawAds();upd4();
+wakeRobots();setupReveal();
+</script>
+</body></html>
