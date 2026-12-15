@@ -1,7 +1,8 @@
-"""Build index.html from site/index.src.html + shared CSS/JS (fin-agent style) + calc.js.
+"""Build ../index.html (the live page radce/eshop/) from site/index.src.html + shared CSS/JS (fin-agent style) + calc.js.
 
     python3 site/build.py
 """
+import subprocess, sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent
@@ -21,8 +22,15 @@ def main():
     h = h.replace("<!--@TOPBAR@-->", TOPBAR)
     h = h.replace("/*@JS@*/", js + "\n" + calc + "\n$$('.brand-bot').forEach(n=>n.innerHTML=robotSVG());\n")
     assert "@-->" not in h and "/*@" not in h, "unreplaced marker"
-    (ROOT / "index.html").write_text(h)
-    print("built index.html", len(h))
+    out = ROOT.parent / "index.html"  # rovnou stránka na webu (radce/eshop/)
+    out.write_text(h)
+    print("built", out, len(h))
+    # pruh s menu Rádce nahoře (společný vzhled webů je ve fin-agent/weby.py)
+    weby = Path.home() / "Documents" / "fin-agent" / "weby.py"
+    if weby.exists():
+        subprocess.run([sys.executable, str(weby), "/radce/eshop/"], check=True)
+    else:
+        print("POZOR: chybí", weby, "– stránka je bez pruhu s menu Rádce")
 
 
 if __name__ == "__main__":
