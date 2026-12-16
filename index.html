@@ -614,6 +614,80 @@ main > section.block > .sec-head::after { content: ""; position: absolute; left:
 @keyframes pour { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { main > section.block > .sec-head::after { animation: none; } }
 
+/* v8 (16. 12. 2026): úvodní pás každého tématu – supahero barevný hero, kawai Blur In a Tracking Expand, caption .hl z fin-agenta,
+   originkit Glass Icon s náklonem, 21st Marquee s obsahem stránky, Count Up čísel, odhalování obsahu při scrollu */
+main > section.block > .sec-head.thero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 30px; position: relative;
+  margin: -32px -36px 30px; padding: 34px 36px 0; border-radius: 14px 14px 0 0; background: var(--cs); overflow: hidden; overflow: clip; isolation: isolate; }
+main > section.block > .sec-head.thero::after { display: none; }
+.thero > .sec-ic, .thero > .tag { display: none; }
+.thero .share { position: absolute; top: 14px; right: 14px; z-index: 2; }
+.thero .th-blob { position: absolute; z-index: -1; border-radius: 50%; filter: blur(46px); opacity: .5; background: var(--c); pointer-events: none;
+  width: 360px; height: 360px; right: -90px; top: -150px; animation: thBlob 14s ease-in-out infinite alternate; }
+.thero .th-blob.b { width: 280px; height: 280px; left: 34%; right: auto; top: auto; bottom: -170px; background: #ffd23f; opacity: .4; animation-duration: 19s; }
+@keyframes thBlob { to { transform: translate(-70px, 46px) scale(1.18); } }
+.thero .th-eye { grid-column: 1; display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 800; font-size: .78rem; line-height: 1.3;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--text); animation: thTrack 1s var(--bounce) both; }
+.thero .th-eye i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 25%, transparent); }
+@keyframes thTrack { from { letter-spacing: -.06em; opacity: 0; } }
+main > section.block > .sec-head.thero h2 { grid-column: 1; font-family: var(--clash); font-size: clamp(2.3rem, 4.4vw, 4rem); line-height: 1.02; letter-spacing: -.02em;
+  margin: 6px 0 8px; animation: none; }
+.thero h2 .w { display: inline-block; white-space: nowrap; }
+.thero h2 .c { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(.3em); animation: blurIn .7s cubic-bezier(.2, .7, .2, 1) forwards;
+  animation-delay: calc(var(--i) * 22ms); }
+.thero h2 .hl { position: relative; padding: 0 .12em; margin: 0 .04em; border-radius: 4px; background: color-mix(in srgb, var(--c) 22%, transparent);
+  outline: 2.5px solid var(--c); outline-offset: 1px; }
+.thero h2 .hl::before, .thero h2 .hl::after { content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2.5px solid var(--c); }
+.thero h2 .hl::before { left: -7px; top: -7px; }
+.thero h2 .hl::after { right: -7px; bottom: -7px; }
+.thero .th-chips { grid-column: 1; display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 24px; }
+.thero .th-chips span { background: #fff; border: 2px solid color-mix(in srgb, var(--c) 30%, #fff); border-radius: 999px; padding: 5px 14px; font-weight: 800; font-size: .92rem;
+  box-shadow: 0 8px 18px -12px var(--c); animation: thPop .55s var(--bounce) both; animation-delay: calc(.3s + var(--i) * 80ms); }
+.thero .th-chips b { font-family: var(--clash); font-size: 1.05rem; margin-right: 2px; }
+@keyframes thPop { from { opacity: 0; transform: translateY(12px) scale(.8); } }
+.thero .th-ic { grid-column: 2; grid-row: 1 / span 3; width: clamp(112px, 10.5vw, 150px); aspect-ratio: 1; margin: 0 26px 20px 0; border-radius: 34%; display: grid; place-items: center;
+  font-size: clamp(3.4rem, 4.8vw, 4.6rem); background: linear-gradient(145deg, rgba(255,255,255,.8), rgba(255,255,255,.25)); border: 1.5px solid rgba(255,255,255,.95);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -16px 34px color-mix(in srgb, var(--c) 28%, transparent), 0 26px 50px -20px var(--c);
+  transform: perspective(700px) rotateX(var(--rx, 8deg)) rotateY(var(--ry, -12deg)); transition: transform .45s var(--bounce); animation: thPop .7s var(--bounce) .15s both; }
+.thero .th-ic span { display: block; animation: thFloat 5s ease-in-out infinite; }
+@keyframes thFloat { 50% { transform: translateY(-9px) rotate(-5deg); } }
+.thero .th-mq { grid-column: 1 / -1; margin: 0 -36px; display: flex; align-items: center; background: var(--text); color: #fff; overflow: hidden; }
+.thero .th-mq .lb { flex: none; position: relative; z-index: 1; align-self: stretch; display: flex; align-items: center; padding: 0 16px 0 36px; background: #ffd23f; color: var(--text);
+  font-weight: 900; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; box-shadow: 14px 0 18px -8px var(--text); }
+.thero .th-mq .vp { flex: 1; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent); }
+.thero .th-mq .tr { display: flex; width: max-content; padding: 12px 0; animation: thMq var(--dur, 40s) linear infinite; }
+.thero .th-mq:hover .tr, .thero .th-mq:focus-within .tr { animation-play-state: paused; }
+.thero .th-mq button { all: unset; cursor: pointer; white-space: nowrap; font-weight: 800; font-size: .95rem; padding: 0 20px; transition: color .2s; }
+.thero .th-mq button::before { content: "✦"; color: #ffd23f; margin-right: 20px; }
+.thero .th-mq button:hover, .thero .th-mq button:focus-visible { color: #ffd23f; text-decoration: underline; text-underline-offset: 4px; }
+@keyframes thMq { to { transform: translateX(-50%); } }
+.th-rv { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .75s var(--bounce); }
+.th-rv.seen { opacity: 1; transform: none; }
+main > section.block tbody tr { transition: background .2s; }
+main > section.block tbody tr:hover { background: var(--cs); }
+main > section.block .col { transition: transform .3s var(--bounce), box-shadow .3s; }
+main > section.block .col:hover { transform: translateY(-4px); box-shadow: 0 18px 34px -22px var(--c); }
+/* 21st Shine Border: karta „Další →“ s přejezdem světla a skákající šipkou */
+.pager .pg-next, .pager .pg-prev { position: relative; overflow: hidden; transition: transform .3s var(--bounce), box-shadow .3s; }
+.pager .pg-next { padding: 24px 28px; box-shadow: 0 20px 40px -24px #6c3cff; }
+.pager .pg-next b { font-family: var(--clash); font-size: clamp(1.3rem, 2.2vw, 1.75rem); }
+.pager .pg-next::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.4) 50%, transparent 70%);
+  transform: translateX(-110%); transition: transform .9s ease; }
+.pager .pg-next:hover::after { transform: translateX(110%); }
+.pager .pg-next:hover { transform: translateY(-4px) scale(1.01); }
+@media (max-width: 860px) {
+  main > section.block > .sec-head.thero { margin: -22px -18px 24px; padding: 26px 18px 0; grid-template-columns: 1fr; }
+  .thero .th-ic { display: none; }
+  .thero .th-mq { margin: 0 -18px; }
+  .thero .th-mq .lb { padding-left: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thero .th-blob, .thero .th-eye, .thero .th-chips span, .thero .th-ic, .thero .th-ic span, .thero .th-mq .tr { animation: none; }
+  .thero h2 .c { opacity: 1; filter: none; transform: none; animation: none; }
+  .th-rv { opacity: 1; transform: none; transition: none; }
+}
+@media print { .thero .th-mq, .thero .th-ic, .thero .th-blob, .thero .th-chips { display: none; } }
+
 </style>
 </head>
 <body>
@@ -4209,6 +4283,94 @@ Za zhotovitele: …………………………      Za objednatele: …………
   window.RP_search = search;
 })();
 
+</script>
+<script>
+/* v8: úvodní pás každého tématu. Všechna čísla v něm se počítají z obsahu stránky (slova, tabulky, otázky), nic se nevymýšlí. */
+(function () {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HOME = ['prehled', 'vse'];
+  const isTopic = (id) => { const s = document.getElementById(id); return s && s.matches('main > section.block') && !HOME.includes(id); };
+  const order = [...document.querySelectorAll('#toc a')].map((a) => a.getAttribute('href').slice(1)).filter(isTopic);
+  const pl = (n, a, b, c) => (n === 1 ? a : n > 1 && n < 5 ? b : c);
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // nadpis po písmenkách, poslední slovo v rámečku se dvěma úchytkami
+  const splitH2 = (h2) => {
+    const txt = h2.textContent.replace(/\s+/g, ' ').trim(), words = txt.split(' ');
+    let i = 0;
+    const word = (w) => '<span class="w">' + [...w].map((c) => '<span class="c" style="--i:' + i++ + '">' + esc(c) + '</span>').join('') + '</span>';
+    h2.setAttribute('aria-label', txt);
+    h2.innerHTML = '<span aria-hidden="true">' + words.slice(0, -1).map(word).join(' ') + (words.length > 1 ? ' ' : '') +
+      '<span class="hl">' + word(words[words.length - 1]) + '</span></span>';
+  };
+  order.forEach((id, k) => {
+    const sec = document.getElementById(id), head = sec.querySelector(':scope > .sec-head');
+    if (!head || head.classList.contains('thero')) return;
+    const h2 = head.querySelector('h2'), ic = head.querySelector('.sec-ic'), tag = head.querySelector('.tag');
+    if (!h2) return;
+    const words = sec.textContent.split(/\s+/).filter(Boolean).length;
+    const nT = sec.querySelectorAll('table').length, nQ = sec.querySelectorAll('details').length;
+    const tool = sec.querySelector('input, select, textarea');
+    const chips = [['⏱', Math.max(1, Math.round(words / 180)), 'min čtení']];
+    if (nT) chips.push(['📋', nT, pl(nT, 'tabulka', 'tabulky', 'tabulek')]);
+    if (nQ) chips.push(['❓', nQ, pl(nQ, 'otázka', 'otázky', 'otázek')]);
+    if (tool) chips.push(['🧮', null, 'spočítá to za tebe']);
+    head.classList.add('thero');
+    head.prepend(el('span', 'th-blob'), el('span', 'th-blob b'));
+    head.insertBefore(el('p', 'th-eye', '<i></i><span>Téma ' + String(k + 1).padStart(2, '0') + ' / ' + order.length + (tag ? ' · ' + esc(tag.textContent) : '') + '</span>'), h2);
+    splitH2(h2);
+    h2.after(el('div', 'th-chips', chips.map(([e, n, t], i) => '<span style="--i:' + i + '">' + e + ' ' + (n != null ? '<b data-n="' + n + '">' + n + '</b> ' : '') + esc(t) + '</span>').join('')));
+    const icon = el('div', 'th-ic', '<span>' + esc(ic ? ic.textContent : '📄') + '</span>'); icon.setAttribute('aria-hidden', 'true');
+    head.append(icon);
+    // pás s obsahem stránky: klik skočí na danou část
+    const seen = new Set(), items = [];
+    sec.querySelectorAll('h3, h4, details > summary').forEach((t) => {
+      if (head.contains(t)) return;
+      const s = t.textContent.replace(/\s+/g, ' ').trim();
+      if (s.length < 3 || s.length > 70 || seen.has(s)) return;
+      seen.add(s); items.push([s, t]);
+    });
+    if (items.length >= 3) {
+      const list = items.slice(0, 16);
+      const half = (copy) => list.map(([s], j) => '<button type="button" data-j="' + j + '"' + (copy ? ' tabindex="-1" aria-hidden="true"' : '') + '>' + esc(s) + '</button>').join('');
+      const mq = el('div', 'th-mq', '<span class="lb">Na stránce</span><div class="vp"><div class="tr" style="--dur:' + Math.max(24, list.length * 4.2) + 's">' + half(false) + half(true) + '</div></div>');
+      mq.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-j]'); if (!b) return;
+        const t = list[+b.dataset.j][1], det = t.closest('details');
+        if (det) det.open = true;
+        t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+        const box = t.closest('.item, details') || t;
+        box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+      });
+      head.append(mq);
+    }
+    // ikona se naklání za myší
+    head.addEventListener('pointermove', (e) => {
+      const r = head.getBoundingClientRect();
+      icon.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 34 + 'deg');
+      icon.style.setProperty('--rx', (0.5 - (e.clientY - r.top) / r.height) * 26 + 'deg');
+    });
+    head.addEventListener('pointerleave', () => { icon.style.removeProperty('--rx'); icon.style.removeProperty('--ry'); });
+  });
+  if (RM) return;
+  // čísla v čipech naběhnou při každém otevření stránky
+  const count = (sec) => sec.querySelectorAll('.th-chips b[data-n]').forEach((b) => {
+    const n = +b.dataset.n, t0 = performance.now();
+    const step = (t) => { const p = Math.min(1, (t - t0) / 800); b.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  const mo = new MutationObserver((ms) => ms.forEach((m) => { if ((m.oldValue || '').includes('pg-hide') && !m.target.classList.contains('pg-hide')) count(m.target); }));
+  order.forEach((id) => { const s = document.getElementById(id); mo.observe(s, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }); if (!s.classList.contains('pg-hide')) count(s); });
+  // obsah stránky se odhaluje při scrollu, karty mají světlo pod myší
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+    order.forEach((id) => document.querySelectorAll('#' + id + ' > .item').forEach((x) => { x.classList.add('th-rv'); io.observe(x); }));
+  }
+  document.querySelectorAll('main > section.block .col').forEach((c) => {
+    c.classList.add('spot');
+    c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px'); });
+  });
+})();
 </script>
 </body>
 </html>
